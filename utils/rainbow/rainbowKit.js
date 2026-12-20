@@ -14,7 +14,7 @@ const { chains, publicClient } = configureChains(
 );
 
 const { connectors } = getDefaultWallets({
-  appName: "My RainbowKit App",
+  appName: "Pearls Oyster Bar",
   projectId: "5d10af3027c340310f3a3da64cbcedac",
   chains,
 });

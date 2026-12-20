@@ -39,7 +39,7 @@ export const WalletConnectButton = () => {
             {(() => {
               if (!connected) {
                 return (
-                  <button onClick={openConnectModal} type="button" className='bg-yellow-400 border-2 border-black text-black rounded-md px-3 py-2.5 shadow-xl transform transition duration-300 ease-in-out shadow-black/30 hover:-translate-y-1 hover:bg-yellow-200'>
+                  <button onClick={openConnectModal} type="button" className='bg-yellow-400 border-2 border-black text-white rounded-md px-3 py-2.5 shadow-xl transform transition duration-300 ease-in-out shadow-black/30 hover:-translate-y-1 hover:bg-yellow-200'>
                     Connect Wallet
                   </button>
                 );
@@ -52,9 +52,9 @@ export const WalletConnectButton = () => {
                 );
               }
               return (
-                <div style={{ display: 'flex', gap: 12 }}>
+                <div className='flex gap-1 items-center'>
                   <button
-                    onClick={openChainModal}
+                    aria-label='Select network' onClick={openChainModal}
                     type="button"
                     className='border-2 h-fit my-auto border-black rounded-full overflow-hidden flex items-center justify-center'
                   >
@@ -83,7 +83,7 @@ export const WalletConnectButton = () => {
                     {/* {account.displayName} */}
                     {account.displayBalance
                       ? ` ${account.displayBalance}`
-                      : ''}
+                      : account.displayName}
                   </button>
                 </div>
               );

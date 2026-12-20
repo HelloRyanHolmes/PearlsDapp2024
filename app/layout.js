@@ -1,4 +1,4 @@
-import { Inter } from "next/font/google";
+import Navbar from "../components/Navbar"
 import "./globals.css";
 import candybeans from "next/font/local"
 import Providers from "@/utils/Providers";
@@ -9,6 +9,7 @@ const font = candybeans({ src: "../assets/fonts/candy-beans.otf" })
 
 
 export const metadata = {
+  metadataBase: new URL("https://oysterbar.tacotribe.shop"),
   title: "Pearls NFT",
   description: "Pearls NFT collection",
 
@@ -54,6 +55,7 @@ export default function RootLayout({ children }) {
       <body className={font.className + ""}>
         <Providers>
           <ToastContainer />
+          <Navbar />
           {children}
         </Providers>
       </body>

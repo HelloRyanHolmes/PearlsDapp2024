@@ -15,3 +15,33 @@
   scrollbar-width: none;
   /* for Firefox */
 }
+
+body:has(.quantity-dialog[open]) { overflow: hidden; }
+.quantity-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(300px, 94vw);
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.quantity-dialog::backdrop { background: rgb(0 0 0 / .55); }
+.quantity-dialog button { min-height: 44px; min-width: 44px; }
+
+.pearl-header { padding-top: max(.5rem, env(safe-area-inset-top)); }
+.pearl-header button { min-height: 44px; }
+.pearl-wallet { max-width: calc(100% - 48px); align-items: center; }
+.pearl-wallet div, .pearl-wallet button { min-width: 0; overflow-wrap: anywhere; }
+.pearl-wallet button[aria-label="Select network"] { width: 44px; flex: none; }
+.pearl-raffle h1, .pearl-raffle h2, .market h1 { overflow-wrap: anywhere; }
+@media (max-width: 889px) {
+  .pearl-header { background: #ffd6dd; border-bottom: 2px solid black; padding-bottom: .5rem; }
+  .pearl-wallet { font-size: clamp(12px, 3.5vw, 16px); line-height: 1.15; gap: 4px; }
+  .pearl-wallet button, .pearl-wallet > div { padding-inline: 4px; }
+  .pearl-wallet > div { max-width: 42vw; text-align: center; }
+  .pearl-wallet > div:first-child { max-width: 48vw; padding-inline: 0; }
+  .pearl-wallet button[aria-label="Select network"] { padding: 0; }
+  .market h3:empty { display: none; }
+}
