@@ -60,7 +60,7 @@ export default function Navbar() {
             <NavButton upImage={mintBtnUp} downImage={mintBtnDown} selected={params == "/" ? true : false} link={"/"} />
             <NavButton upImage={stakeBtnUp} downImage={stakeBtnDown} selected={params == "/stake" ? true : false} link={"/stake"} />
             <NavButton upImage={raffleBtnUp} downImage={raffleBtnDown} selected={params == "/raffle" ? true : false} link={"/raffle"} />
-            <a href="https://build-a-pearl.tacotribe.shop/" target="_blank" rel="noopener noreferrer" aria-label="Build a Pearl" className="group w-20 min-[890px]:w-12">
+            <a href="/build-a-pearl" target="_blank" rel="noopener noreferrer" aria-label="Build a Pearl" className="group w-20 min-[890px]:w-12">
                 <Image src={buildUp} alt="" className="group-hover:hidden" />
                 <Image src={buildDown} alt="" className="hidden group-hover:block" />
             </a>
@@ -78,7 +78,7 @@ export default function Navbar() {
                 <NavButton upImage={mintBtnUp} downImage={mintBtnDown} selected={params == "/" ? true : false} link={"/"} />
                 <NavButton upImage={stakeBtnUp} downImage={stakeBtnDown} selected={params == "/stake" ? true : false} link={"/stake"} />
                 <NavButton upImage={raffleBtnUp} downImage={raffleBtnDown} selected={params == "/raffle" ? true : false} link={"/raffle"} />
-            <a href="https://build-a-pearl.tacotribe.shop/" target="_blank" rel="noopener noreferrer" aria-label="Build a Pearl" className="group w-20 min-[890px]:w-12">
+            <a href="/build-a-pearl" target="_blank" rel="noopener noreferrer" aria-label="Build a Pearl" className="group w-20 min-[890px]:w-12">
                 <Image src={buildUp} alt="" className="group-hover:hidden" />
                 <Image src={buildDown} alt="" className="hidden group-hover:block" />
             </a>
