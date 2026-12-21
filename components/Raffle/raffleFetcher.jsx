@@ -15,10 +15,13 @@ import {validatePurchase} from "../../utils/raffleTickets.mjs"
 const money=value=>ethers.utils.formatEther(value).replace(/\.0$/,"")+" $PEARLS"
 
 export function TicketStats({data}) {
-  const sold=String(data[3]), total=String(data[4])
+  const sold=String(data[3]), total=String(data[4]), owned=String(data[5])
   return <div className={styles.stats}>
     <strong>{money(data[7])}<span> / ticket</span></strong>
     <div>{sold}<span> / {total}</span> sold</div>
+    <p className={styles.owned}>
+      <span>Your tickets</span><span>Yours</span> <b>{owned}</b>
+    </p>
   </div>
 }
 
