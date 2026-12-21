@@ -1,0 +1,20 @@
+.panel{position:fixed;inset:0;margin:auto;width:min(420px,94vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:3px solid #251934;border-radius:22px;background:#fffaf0;color:#251934;font:500 15px/1.4 system-ui,sans-serif;text-align:left}
+.panel::backdrop{background:#151020ad}
+.panel>div{padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
+.panel header,.panel footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel h2{font-weight:850;font-size:23px}
+.panel h3{font-weight:700}
+.panel strong,.panel section button{font:600 14px/1.45 monospace;overflow-wrap:anywhere;user-select:text}
+.panel button{border:2px solid #251934;border-radius:12px;background:white;min-height:44px;font-weight:700;padding:8px;cursor:pointer;color:#251934}
+.panel button:hover{background:#fff09a}
+.panel button:disabled{opacity:.6;cursor:default}
+.panel header button{width:44px;font-size:22px;padding:0}
+.panel section button{width:100%;margin-top:7px;text-align:left}
+.panel footer button{flex:1;font-size:14px}
+.panel button.primary{background:#ffda2d;box-shadow:0 3px #251934}
+.panel [role=status]{color:#8e3215;font-weight:700}
+.panel [role=status]:empty{display:none}
+.switch{display:flex;align-items:center;flex-direction:column;justify-content:center;min-height:44px;min-width:0;line-height:1.15;white-space:nowrap;border:2px solid #231931;border-radius:15px;padding:4px 10px;color:white;background:#95223e;font-size:15px;box-shadow:0 3px #231931}
+.switch small{display:block;font:700 12px/1.25 monospace}
+.switch:hover{filter:brightness(1.06)}
+@media(max-width:600px){.switch{font-size:13px;padding:4px}.switch small{font-size:11px}}
