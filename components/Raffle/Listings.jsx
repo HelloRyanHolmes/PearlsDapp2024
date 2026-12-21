@@ -1,3 +1,4 @@
+import OwnerTools from "../OwnerTools"
 import { useEffect, useState } from "react"
 import Image from "next/image"
 import { ethers } from "ethers"
@@ -28,6 +29,7 @@ export default function Listings({ address }) {
   }, [address, retry])
   return <div className="pearl-raffle min-h-screen bg-[#d1ffc3] text-black text-center pt-24 pb-16 px-3">
     <Image priority src={banner} alt="Pearls raffle" className="mx-auto w-full md:w-3/5" />
+    <OwnerTools key={address} />
     <h1 className="text-2xl md:text-4xl my-6">Purchase Tickets Using <Image alt="" className="inline-block w-10" src={token} /> $PEARLS!</h1>
     {(active === undefined || winners === undefined) && <button onClick={() => setRetry(n => n + 1)}>Could not load all raffles. Try again</button>}
     <div className="flex flex-wrap gap-4 justify-center">
