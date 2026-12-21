@@ -23,11 +23,10 @@
 .buy,.order>div button,.retry{font:inherit;color:var(--ink);background:white;border:2px solid var(--ink);border-radius:14px;min-height:44px;cursor:pointer;padding:4px 10px}
 .order>div button{font-size:28px;line-height:1;min-width:44px}
 .prize{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--gap);align-items:center}
-.picture{display:block;width:100%;max-width:min(56svh,calc(100svh - 228px));justify-self:center}
+.single{display:block;width:100%;max-width:min(56svh,calc(100svh - 272px));justify-self:center}
 .art,.thumb{width:100%;aspect-ratio:1;object-fit:contain;background:white;border:2px solid var(--ink);border-radius:16px;display:block;height:auto}
 .info,.order{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
 .name,.result p{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(18px,1.65vw,25px)}
-.price{font-size:clamp(16px,1.25vw,20px);overflow-wrap:anywhere}
 .info dl{background:#ffffffdb;border-radius:14px;padding:6px 10px;font:600 clamp(13px,1.1vw,17px)/1.3 system-ui,sans-serif}
 .info dl div{display:flex;justify-content:space-between;gap:4px;padding:5px 0;overflow-wrap:anywhere}
 .info dl div+div{border-top:1px solid #24183125}
@@ -55,13 +54,12 @@
   .result p{font-size:12px}
   .result div a{font-size:11px}
   .prize{grid-template-columns:minmax(0,1fr)}
-  .picture{max-width:clamp(128px,calc(88svh - 360px - env(safe-area-inset-bottom,0px)),39svh)}
+  .single{max-width:clamp(128px,calc(88svh - 382px - env(safe-area-inset-bottom,0px)),39svh)}
   .prize .info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;row-gap:4px}
-  .prize .info dl{grid-area:1/2/4/3}
+  .prize .info dl{grid-area:1/2/3/3}
   .info dl{font-size:12px;padding:4px 6px}
   .info dl div{padding:3px 0}
   .name{font-size:16px}
-  .price{font-size:14px}
   .buy{font-size:16px}
   .thumb{border-radius:10px}
 }
@@ -78,7 +76,7 @@
   .top{flex-direction:column}
   .top details,.banner{max-width:100%}
   .top details summary{font-size:11px;padding:3px}
-  .name,.price,.result p{font-size:12px}
+  .name,.result p{font-size:12px}
   .result div a,.info dl{font-size:11px}
   .result{gap:4px}
   .history,.active{border-radius:14px}
@@ -109,16 +107,28 @@
 .gallery{
   --columns:var(--wide);--rows:var(--wide-rows);
   --space:clamp(8px,1.4svh,16px);
-  --room:calc(74svh - 215px);
+  --caption:46px;--room:calc(74svh - 192px);
   display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space);padding:4px
 }
-.tile{
+.card{
   /* Allow for both the gaps between images and the ticket controls below. */
   --by-width:calc((100% + var(--space)) / var(--columns) - var(--space) - .1px);
-  --by-height:calc((var(--room) + var(--space)) / var(--rows) - var(--space));
+  --by-height:calc((var(--room) + var(--space)) / var(--rows) - var(--space) - var(--caption));
   flex:0 0 min(var(--by-width),max(44px,var(--by-height)));
-  aspect-ratio:1;min-width:0;border-radius:12px;background:white
+  min-width:0
 }
+.tile{aspect-ratio:1;border-radius:12px;background:white}
+.stats{
+  container-type:inline-size;overflow-wrap:anywhere;
+  text-align:center;font:650 14px/1.18 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;color:var(--ink);padding-top:6px
+}
+.stats strong{display:block;font-size:clamp(11px,9cqi,18px);font-weight:800}
+.stats div{font-size:clamp(11px,8cqi,15px);margin-top:1px}
+@container (width < 172px){.stats strong span{display:none}}
+@container (width < 104px){.stats div span{display:none}}
+@container (width < 135px){.stats strong,.stats div{letter-spacing:-.025em}}
+.order .stats{padding:0}
 .tile .preview{
   display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;
   position:absolute;inset:0;overflow:hidden;font-size:11px
@@ -139,15 +149,15 @@
 .tile>button[aria-pressed=true] span{background:var(--accent)}
 .tile>button.preview{z-index:1;height:65%;width:100%;overflow-wrap:anywhere}
 .selection .info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:var(--gap)}
-.selection .info dl{grid-area:1/2/4/3}
+.selection .info dl{grid-area:1/2/3/3}
 .selection .info dd{margin:0}
 @media(max-width:850px) and (orientation:portrait){
-  .gallery{--columns:var(--phone);--rows:var(--phone-rows);--space:8px;--room:calc(75svh - 296px - env(safe-area-inset-bottom,0px))}
+  .gallery{--columns:var(--phone);--rows:var(--phone-rows);--space:8px;--caption:36px;--room:calc(75svh - 272px - env(safe-area-inset-bottom,0px))}
   .tile>button span{font-size:10px;padding:0 2px}
   .tile{border-radius:9px}
 }
 @media(max-height:720px){
-  .gallery{--room:calc(100svh - 348px)}
+  .gallery{--room:calc(100svh - 322px)}
   .board{--gap:6px}
   .banner{height:40px}
   .board .choose{display:none}
@@ -157,17 +167,31 @@
 }
 @media(orientation:landscape) and (max-height:530px){
   .layout{grid-template-columns:minmax(0,2.7fr) minmax(142px,1fr)}
-  .gallery{--room:calc(100svh - 215px)}
-  .picture{max-width:calc(100svh - 142px)}
+  .gallery{--caption:42px;--room:calc(100svh - 182px)}
+  .single{max-width:calc(100svh - 174px)}
   .history{padding:5px}
   .tile>button[aria-pressed=true]::before{font-size:10px}
   .selection .info dl{padding:2px 4px}
 }
 
 @media(max-height:720px) and (orientation:portrait) and (max-width:850px){
-  .gallery{--room:calc(100svh - 404px - env(safe-area-inset-bottom,0px))}
-  .picture{max-width:calc(100svh - 426px - env(safe-area-inset-bottom,0px))}
+  .gallery{--room:calc(100svh - 373px - env(safe-area-inset-bottom,0px))}
+  .single{max-width:calc(100svh - 446px - env(safe-area-inset-bottom,0px))}
   .board .history h2{font-size:15px}
   .history{padding:4px}
   .board .active>h2{display:none}
+}
+@container (width < 76px){
+  .stats strong,.stats div{font-size:10px;line-height:1.1;letter-spacing:-.04em}
+}
+@media(orientation:landscape) and (max-height:365px){
+  .gallery{--space:7px;--caption:36px;padding:2px}
+  .stats{padding-top:3px}
+  .selection .info{grid-template-columns:1fr 1.1fr .85fr;gap:4px}
+  .selection .info dl{grid-area:auto;font-size:10px}
+  .selection .info dl div{padding:1px;gap:1px}
+  .selection .info .name{display:grid;justify-items:center}
+  .selection .name span,.selection .name b{max-width:100%}
+  .selection .buy{font-size:13px}
+  .active{padding:4px;gap:4px}
 }

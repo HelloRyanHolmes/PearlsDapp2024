@@ -8,7 +8,7 @@ import {contractAdds} from "../../utils/contractAdds"
 import abi from "../../utils/newAbis/raffleabi"
 import OwnerTools from "../../components/OwnerTools"
 import styles from "../../components/RaffleBoard.module.css"
-import RaffleFetcher from "./raffleFetcher"
+import RaffleFetcher, { TicketStats } from "./raffleFetcher"
 import PastWinners from "./pastwinners"
 import banner from "@/assets/images/raffle_banner.png"
 
@@ -61,13 +61,16 @@ export default function Listings({address}) {
             {active.map(({row,index},i)=>{
               const id=String(row[1])
               const soldOut=ethers.BigNumber.from(row[3]).gte(row[4])
-              return <div key={index+":"+row[0]+":"+id} className={styles.tile}>
-                <Art address={row[0]} tokenId={id} id={id} alt="" name={"Prize #"+id} className={styles.preview}/>
-                <button type="button" aria-pressed={selected===i}
-                  aria-label={"Raffle "+(i+1)+" · NFT #"+id+(soldOut?" · Sold out":"")}
-                  onClick={()=>select(i)}>
-                  <span>{soldOut?"Sold out":"#"+id}</span>
-                </button>
+              return <div key={index+":"+row[0]+":"+id} className={styles.card}>
+                <div className={styles.tile}>
+                  <Art address={row[0]} tokenId={id} id={id} alt="" name={"Prize #"+id} className={styles.preview}/>
+                  <button type="button" aria-pressed={selected===i}
+                    aria-label={"Raffle "+(i+1)+" · NFT #"+id+(soldOut?" · Sold out":"")}
+                    onClick={()=>select(i)}>
+                    <span>{soldOut?"Sold out":"#"+id}</span>
+                  </button>
+                </div>
+                <TicketStats data={row}/>
               </div>
             })}
           </div>
