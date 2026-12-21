@@ -17,3 +17,12 @@
 .panel p{font-size:14px;margin:5px 0}
 .art{flex:none;width:86px;height:86px;object-fit:contain;border-radius:9px}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.summary{align-items:flex-start}.art{width:60px;height:60px}}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(116px,100%),1fr));gap:10px;margin:10px 0}
+.tiles>div{position:relative;background:white;text-align:center;border:2px solid #251934;border-radius:12px;overflow:hidden}
+.tiles .thumb{width:100%;height:auto;aspect-ratio:1;object-fit:contain;max-width:135px;margin:auto}
+.tiles button:last-child{font-size:13px;padding:6px;margin:0;width:100%;border:none;border-radius:0;box-shadow:none}
+.tiles button:last-child::after{content:"";position:absolute;inset:0}
+.tiles button:last-child:focus-visible,.tiles button:last-child:hover{background:#ffb835}
+.panel [hidden]{display:none}
+.panel textarea{font:14px system-ui;display:block;width:100%;margin-top:8px;border:1px solid #251934;padding:8px}

@@ -127,3 +127,17 @@ async function start() {
   }
 }
 start()
+
+const menu = byId('menu')
+function toggleMenu(open) {
+  menu.setAttribute('aria-expanded',String(open))
+  menu.textContent = open ? 'Close' : 'Menu'
+}
+menu.onclick = () => toggleMenu(menu.getAttribute('aria-expanded') !== 'true')
+byId('nav').onclick = () => toggleMenu(false)
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+    toggleMenu(false)
+    menu.focus()
+  }
+})

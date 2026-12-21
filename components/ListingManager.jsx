@@ -6,8 +6,10 @@ import { polygonReads } from "../utils/polygonReads"
 import { contractAdds } from "../utils/contractAdds"
 import raffleABI from "../utils/newAbis/raffleabi"
 
-import { inventory, nftABI, openSea, parseListing, planAction, same } from "../utils/listingActions.mjs"
+import { inventory, nftABI, openSea, openSeaFields, parseListing, planAction, same } from "../utils/listingActions.mjs"
 import Art from "./NFTArt"
+import { nftKey } from "../utils/gallery.mjs"
+import WalletGallery from "./WalletGallery"
 import styles from "./ListingManager.module.css"
 
 const labels = {
@@ -29,7 +31,12 @@ export default function ListingManager({account, market}) {
   const [hash,setHash] = useState("")
   const [busy,setBusy] = useState(false)
   const [pending,setPending] = useState(false)
+  const [showGallery,setShowGallery] = useState(false)
+  const [picked,setPicked] = useState(null)
+  const [manual,setManual] = useState(false)
   const [url,setUrl] = useState("")
+  const linked = url.trim() ? openSeaFields(url) : null
+  const invalidLink = !!url.trim() && !linked
   const lock = useRef(false)
   const live = useRef(true)
   useEffect(() => {
@@ -73,6 +80,8 @@ export default function ListingManager({account, market}) {
   function submit(event) {
     event.preventDefault()
     const form = Object.fromEntries(new FormData(event.currentTarget))
+    if(!manual && !picked && !url.trim()) {setMessage("Choose a wallet NFT first.");return}
+    if(picked)form.url=openSea(picked.collection,picked.id)
     run(() => inspect("create",parseListing(form,market)))
   }
 
@@ -129,7 +138,7 @@ export default function ListingManager({account, market}) {
 
   const destination = market ? contractAdds.minimart : contractAdds.raffle
   return <details className={styles.panel} onToggle={e=>{
-    if (e.currentTarget.open && rows === null) reload()
+    if (e.currentTarget.open) {setShowGallery(true); if(rows === null) reload()}
   }}>
     <summary>Manage {title}</summary>
     <div className={styles.content}>
@@ -137,17 +146,36 @@ export default function ListingManager({account, market}) {
       <form onSubmit={submit} hidden={!!review}>
         <fieldset disabled={busy || pending}>
           <legend>{market ? "New listing" : "New raffle"}</legend>
-          <label>OpenSea Polygon link<input name="url" value={url} onChange={e=>setUrl(e.target.value)} placeholder="Paste a link or enter the NFT below" /></label>
+          {picked ? <>
+            <div className={styles.summary}>
+              <Art key={nftKey(picked)} address={picked.collection} id={picked.id} tokenId={picked.id} alt={picked.name} name={picked.name} className={styles.art}/>
+              <div>{picked.name} #{picked.id}<p>{picked.collection}</p></div>
+            </div>
+            <button type="button" onClick={()=>setPicked(null)}>Change NFT</button>
+          </> : <>
+            <label>OpenSea Polygon link
+              <input name="url" value={url} onChange={e=>{setUrl(e.target.value);setMessage("");setManual(false)}}
+                placeholder="Paste an OpenSea Polygon item link" aria-invalid={invalidLink} />
+            </label>
+            {invalidLink && <p role="alert">Use a Polygon item link with a contract address and token ID.</p>}
+            {(manual || linked) && <div key={manual?"manual":"linked"} className={styles.grid}>
+              <label>NFT contract<input name="collection" required readOnly={!!linked} value={linked?.collection} placeholder="0x…" /></label>
+              <label>Token ID<input name="id" inputMode="numeric" required readOnly={!!linked} value={linked?.id} placeholder="0" /></label>
+            </div>}
+            <button type="button" onClick={()=>{setManual(!manual && !url.trim());setUrl("");setMessage("")}}>
+              {manual || url.trim()?"Choose from wallet":"Enter contract manually"}
+            </button>
+            {!manual && !url.trim() && showGallery && <WalletGallery account={account} market={market} listed={rows||[]}
+              onPick={item=>{setPicked(item);setMessage("")}}/>}
+          </>}
           <div className={styles.grid}>
-            <label>NFT contract<input name="collection" required disabled={!!url.trim()} placeholder="0x…" /></label>
-            <label>Token ID<input name="id" inputMode="numeric" required disabled={!!url.trim()} placeholder="0" /></label>
             {!market && <>
               <label>Total tickets<input name="total" inputMode="numeric" required /></label>
               <label>Limit per wallet<input name="limit" inputMode="numeric" required /></label>
             </>}
             <label>{market ? "Price" : "Price per ticket"} ({currency})<input name="price" required inputMode="decimal" /></label>
           </div>
-          <button>Review {market ? "listing" : "raffle"}</button>
+          <button disabled={invalidLink}>Review {market ? "listing" : "raffle"}</button>
         </fieldset>
       </form>
       {review && <section>

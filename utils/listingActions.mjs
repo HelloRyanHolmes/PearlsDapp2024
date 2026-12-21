@@ -20,16 +20,24 @@ function integer(value, label, allowZero = false) {
   return n.toString()
 }
 
-export function parseListing(form, market) {
+function nftFields(form) {
   let address = (form.collection || '').trim(), id = (form.id || '').trim()
-  if (form.url.trim()) {
+  if (form.url?.trim()) {
     const match = form.url.trim().match(/^https:\/\/(?:www\.)?opensea\.io\/(?:assets|item)\/(?:matic|polygon)\/(0x[a-f0-9]{40})\/(\d+)\/?(?:[?#].*)?$/i)
     if (!match) throw Error("Paste a Polygon OpenSea item URL or enter the contract and token ID.")
     ;[, address, id] = match
   }
   if (!ethers.utils.isAddress(address) || same(address, AddressZero)) throw Error("Check the NFT contract address.")
   const collection = getAddress(address)
-  id = integer(id, "token ID", true)
+  return {collection, id:integer(id, "token ID", true)}
+}
+
+export function openSeaFields(url) {
+  try { return nftFields({url}) } catch { return null }
+}
+
+export function parseListing(form, market) {
+  const {collection,id} = nftFields(form)
   if (!/^\d{1,78}(?:\.\d{1,18})?$/.test(form.price.trim())) throw Error("Enter a positive token price with up to 18 decimals.")
   const price = parseEther(form.price.trim())
   if (price.isZero() || price.gt(MaxUint256)) throw Error("Invalid price.")

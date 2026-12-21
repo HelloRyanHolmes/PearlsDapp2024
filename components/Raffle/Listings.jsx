@@ -1,3 +1,4 @@
+import { readWinners } from "../../utils/winners.mjs"
 import OwnerTools from "../OwnerTools"
 import { useEffect, useState } from "react"
 import Image from "next/image"
@@ -22,8 +23,8 @@ export default function Listings({ address }) {
     contract.fetchActiveRaffles({ from: address }).then(items => {
       if (!cancelled) setActive(items)
     }).catch(() => { if (!cancelled) setActive(undefined) })
-    contract.fetchEndedRaffles({ from: address }).then(items => {
-      if (!cancelled) setWinners(items.filter(row => row[0] !== ethers.constants.AddressZero).slice(0, 7))
+    readWinners(contract, address).then(items => {
+      if (!cancelled) setWinners(items)
     }).catch(() => { if (!cancelled) setWinners(undefined) })
     return () => { cancelled = true }
   }, [address, retry])
@@ -38,7 +39,7 @@ export default function Listings({ address }) {
       {active?.map((data, number) => <RaffleFetcher key={number + ":" + data[0] + ":" + data[1]} data={data} number={number} />)}
     </div>
     <h2 className="text-3xl md:text-5xl my-8">PREVIOUS WINNERS:</h2>
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-7xl mx-auto">
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto">
       {winners === null && <p>Loading previous winners...</p>}
       {winners?.length === 0 && <p>No previous winners</p>}
       {winners?.map((data, i) => <PastWinners key={i + ":" + data[0] + ":" + data[1]} data={data} />)}

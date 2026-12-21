@@ -9,7 +9,7 @@ class PolygonReader extends ethers.providers.StaticJsonRpcProvider {
       return await super.send(method, params)
     } catch (error) {
       // Only retry public contract reads, never wallet or transaction calls.
-      if (method !== "eth_call" || /revert/i.test(error.error?.message || error.reason || "")) throw error
+      if (!["eth_call", "eth_blockNumber"].includes(method) || /revert/i.test(error.error?.message || error.reason || "")) throw error
       this.backup ??= new ethers.providers.StaticJsonRpcProvider({
         url: "https://polygon-bor-rpc.publicnode.com", timeout: 8000, throttleLimit: 1,
       }, 137)

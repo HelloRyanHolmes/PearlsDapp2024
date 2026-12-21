@@ -3,19 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build a Pearl · Oyster Bar</title>
-<link rel="stylesheet" href="/pearl-studio/studio.css">
-<script defer src="/pearl-studio/studio.js"></script>
+<title>Build a Pearl · Pearls</title>
+<link rel="stylesheet" href="/pearl-studio/studio.css?v=2">
+<script defer src="/pearl-studio/studio.js?v=2"></script>
 </head>
 <body>
-<header><nav><a href="https://pearls.tacotribe.shop/">Pearls</a><a href="https://oysterbar.tacotribe.shop/">Oyster Bar</a></nav><button id="mode">Dark mode</button></header>
+<header>
+<a href="https://pearls.tacotribe.shop/" aria-label="Pearls home"><img width="72" height="64" src="/pearl-studio/pearls.webp" alt="Pearls"></a>
+<button id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
+<nav id="nav" aria-label="Main"><a href="https://pearls.tacotribe.shop/">Home</a>
+<a href="https://pearls.tacotribe.shop/about">About</a>
+<a href="https://pearls.gitbook.io/pearls/" target="_blank" rel="noopener noreferrer">Whitepaper</a>
+<a href="https://opensea.io/collection/pearlsnfts" target="_blank" rel="noopener noreferrer">OpenSea</a>
+<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" target="_blank" rel="noopener noreferrer">Merch</a>
+<a href="https://pearls.tacotribe.shop/generator">Overlays</a>
+<a href="https://build-a-pearl.tacotribe.shop/" aria-current="page">Build a Pearl</a>
+<a href="https://oysterbar.tacotribe.shop/" class="primary">Mint Now</a></nav>
+</header>
 <main>
-<h1>Build a Pearl</h1>
+<div class="title"><h1>Build a Pearl</h1><button id="mode">Dark mode</button></div>
 <div class="studio">
 <section aria-label="Artwork" class="art">
 <div class="frame"><canvas width="2008" height="2008" aria-label="Your Pearl preview"></canvas></div>
 <div class="actions">
-<button id="random" disabled>Randomise</button><button id="reset" disabled>Reset</button><button id="save" disabled>Download PNG</button>
+<button id="random" disabled>Randomize</button><button id="reset" disabled>Reset</button><button class="primary" id="save" disabled>Download PNG</button>
 </div>
 <p role="status">Loading artwork…</p>
 </section>

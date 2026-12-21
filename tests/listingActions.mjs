@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import {ethers} from "ethers"
-import {parseListing, planAction, inventory, openSea} from "../utils/listingActions.mjs"
+import {openSeaFields,parseListing, planAction, inventory, openSea} from "../utils/listingActions.mjs"
 import fs from "node:fs"
 
 const account="0x"+"11".repeat(20), collection="0x"+"22".repeat(20), address="0x"+"33".repeat(20)
@@ -48,3 +48,10 @@ for(const [name,op] of [["raffle",drawing],["minimart",listing]]){
   assert(iface.encodeFunctionData(op.method,op.args).startsWith("0x"))
 }
 console.log("Owner, permissions, approved token, exact units, inventory, raffle safeguards and ABI checks passed")
+
+for(const path of ["item/polygon","assets/matic","assets/polygon"]) {
+  for(const id of ["0","12345678901234567890123456789"]) {
+    assert.deepEqual(openSeaFields("https://opensea.io/"+path+"/"+collection+"/"+id+"/?ref=share#nft"),{collection,id})
+  }
+}
+for(const bad of ["",openSea(collection,1).replace("polygon","ethereum"),openSea(collection,1).replace(".io/",".io.example/"),openSea(collection,"x")]) assert.equal(openSeaFields(bad),null)
