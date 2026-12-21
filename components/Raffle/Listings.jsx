@@ -31,6 +31,9 @@ export default function Listings({address}) {
   },[address,refresh])
   const current = active?.[selected]
   const count = active?.length || 0
+  // Balance the rows while keeping every active prize visible.
+  const columns = count<=5 ? count : Math.ceil(count/2)
+  const phoneColumns = count<=4 ? 2 : count<=9 ? 3 : 4
   const reload = <button className={styles.retry} onClick={()=>{select(0);retry(n=>n+1)}}>Retry</button>
   return <section aria-label="Pearls Raffle" className={styles.board}>
     <div className={styles.top}>
@@ -53,7 +56,8 @@ export default function Listings({address}) {
         {count>1 ? <>
           <h2 className={styles.choose}>Choose a prize</h2>
           <div className={styles.gallery} role="group" aria-label="Raffle prizes"
-            style={{"--columns":count<=5 ? count : Math.ceil(count/2), "--tile":count<=5 ? "30svh" : "17svh"}}>
+            style={{"--wide":columns, "--wide-rows":Math.ceil(count/columns),
+                    "--phone":phoneColumns, "--phone-rows":Math.ceil(count/phoneColumns)}}>
             {active.map(({row,index},i)=>{
               const id=String(row[1])
               const soldOut=ethers.BigNumber.from(row[3]).gte(row[4])

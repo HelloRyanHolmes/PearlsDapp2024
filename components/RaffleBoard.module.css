@@ -1,28 +1,29 @@
 .board {
   --ink:#241831; --card:#ffd6dd; --accent:#c11e35; --soft:#fff9f6;
-  --gap:clamp(8px,1.8svh,22px);
+  --gap:clamp(8px,1.45svh,18px);
   min-height:100svh; color:var(--ink); background:#d1ffc3;
   padding:clamp(80px,10svh,108px) 3vw max(8px,env(safe-area-inset-bottom));
   display:flex; flex-direction:column; justify-content:center; align-items:center;
   gap:var(--gap); text-align:center; position:relative; line-height:1.2;
 }
 .board,.board *{box-sizing:border-box}
-.top,.layout{width:min(100%,1180px);display:flex;gap:var(--gap);align-items:center;justify-content:center}
-.banner{min-width:0;width:auto;max-width:58%;height:clamp(52px,12svh,134px);object-fit:contain}
+.top,.layout{width:min(100%,1440px);display:flex;gap:var(--gap);align-items:center;justify-content:center}
+.banner{min-width:0;width:auto;max-width:58%;height:clamp(52px,10svh,116px);object-fit:contain}
 .top details{width:fit-content;margin:0;max-width:46%}
 .top details[open]{position:fixed;inset:0;z-index:90;width:100%;max-width:none;background:#251934a8;overflow:auto;overscroll-behavior:contain;padding:12px}
 .top details[open]>div{max-width:650px;margin:12px auto}
 .top details[open] summary{position:sticky;top:0;z-index:1}
 .top details[open] summary::after{content:"  ×"}
-.layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);align-items:stretch}
+.layout{display:grid;grid-template-columns:minmax(0,3.35fr) minmax(210px,1fr);align-items:center}
 .active,.history{border:3px solid var(--ink);border-radius:24px;background:var(--card);box-shadow:0 5px var(--ink);padding:var(--gap);display:flex;flex-direction:column;justify-content:center;gap:var(--gap);min-width:0}
-.history{background:var(--soft)}
+.history{background:var(--soft);padding:clamp(7px,1vw,14px);gap:9px}
+.board .history h2{font-size:clamp(16px,1.6vw,22px)}
 .board h2,.order h2{font-size:clamp(20px,2vw,30px);margin:0}
 .order>div{display:flex;justify-content:center;align-items:center;gap:10px}
 .buy,.order>div button,.retry{font:inherit;color:var(--ink);background:white;border:2px solid var(--ink);border-radius:14px;min-height:44px;cursor:pointer;padding:4px 10px}
 .order>div button{font-size:28px;line-height:1;min-width:44px}
-.prize{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:var(--gap);align-items:center}
-.picture{display:block;width:100%;max-width:43svh;justify-self:center}
+.prize{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:var(--gap);align-items:center}
+.picture{display:block;width:100%;max-width:min(56svh,calc(100svh - 228px));justify-self:center}
 .art,.thumb{width:100%;aspect-ratio:1;object-fit:contain;background:white;border:2px solid var(--ink);border-radius:16px;display:block;height:auto}
 .info,.order{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
 .name,.result p{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(18px,1.65vw,25px)}
@@ -34,25 +35,29 @@
 .buy:disabled,.order button:disabled{opacity:.6;cursor:default}
 .buy:hover:not(:disabled){filter:brightness(.93)}
 .results{display:grid;gap:var(--gap)}
-.result{display:grid;grid-template-columns:min(13svh,31%) minmax(0,1fr);align-items:center;text-align:left;gap:12px}
-.result p{font-size:clamp(15px,1.25vw,19px)}
-.result div a{display:inline-block;text-decoration:underline;font:600 14px/1.6 system-ui,sans-serif}
+.result{display:grid;grid-template-columns:min(9svh,28%) minmax(0,1fr);align-items:center;text-align:left;gap:8px}
+.result p{font-size:clamp(14px,1.1vw,17px)}
+.result div a{display:inline-block;text-decoration:underline;font:600 13px/1.55 system-ui,sans-serif}
 .order{padding:44px 14px 18px;color:var(--ink);text-align:center;overflow-wrap:anywhere;gap:14px}
-@media(max-width:760px) and (orientation:portrait){
-  .board{padding:72px 10px max(10px,env(safe-area-inset-bottom));--gap:clamp(6px,1.2svh,13px)}
-  .layout{grid-template-columns:minmax(0,1fr);gap:14px;max-width:540px}
+@media(max-width:850px) and (orientation:portrait){
+  .board{padding:72px 6px max(10px,env(safe-area-inset-bottom));--gap:clamp(6px,1.2svh,13px)}
+  .layout{grid-template-columns:minmax(0,1fr);gap:11px;max-width:610px}
   .top{max-width:540px}
   .banner{height:clamp(36px,8svh,76px);max-width:76%}
   .top:has(details) .banner{max-width:49%}
   .top details summary{font-size:12px;padding:5px}
   .active,.history{border-radius:18px}
+  .history{padding:6px;gap:4px}
   .results{grid-template-columns:repeat(3,minmax(0,1fr))}
   .result{display:flex;flex-direction:column;gap:3px;min-width:0;text-align:center}
-  .result>a{width:min(100%,13svh)}
+  .result>a{width:min(100%,7svh,60px)}
   .result div{width:100%}
-  .result p{font-size:13px}
+  .result p{font-size:12px}
   .result div a{font-size:11px}
-  .prize{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+  .prize{grid-template-columns:minmax(0,1fr)}
+  .picture{max-width:clamp(128px,calc(88svh - 360px - env(safe-area-inset-bottom,0px)),39svh)}
+  .prize .info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;row-gap:4px}
+  .prize .info dl{grid-area:1/2/4/3}
   .info dl{font-size:12px;padding:4px 6px}
   .info dl div{padding:3px 0}
   .name{font-size:16px}
@@ -73,7 +78,7 @@
   .top{flex-direction:column}
   .top details,.banner{max-width:100%}
   .top details summary{font-size:11px;padding:3px}
-  .name,.price,.result p{font-size:13px}
+  .name,.price,.result p{font-size:12px}
   .result div a,.info dl{font-size:11px}
   .result{gap:4px}
   .history,.active{border-radius:14px}
@@ -83,14 +88,14 @@
 .name{justify-content:center}
 .name span,.result span,.name b,.result b{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .result b,.name b{flex-shrink:0;max-width:75%}
-@media(max-width:760px) and (orientation:portrait){
-  .result p{display:grid;gap:0;justify-items:center}
+@media(max-width:850px) and (orientation:portrait){
+  .result p{justify-content:center}
+  .result p span{display:none}
   .result p span,.result p b{max-width:100%}
 }
 @media(max-width:370px) and (orientation:portrait){
   .info dl{font-size:11px}
   .name{font-size:14px}
-  .result p span{display:none}
 }
 .picture,.tile{position:relative}
 .picture>button:not(.art),.tile>button{
@@ -102,10 +107,18 @@
 .picture>button:disabled{cursor:default}
 .board .choose{font-size:clamp(17px,2.6svh,25px)}
 .gallery{
-  display:grid;grid-template-columns:repeat(var(--columns),minmax(0,var(--tile)));
-  justify-content:center;gap:clamp(7px,1.2svh,14px);padding:3px
+  --columns:var(--wide);--rows:var(--wide-rows);
+  --space:clamp(8px,1.4svh,16px);
+  --room:calc(74svh - 215px);
+  display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space);padding:4px
 }
-.tile{aspect-ratio:1;min-width:0;border-radius:12px;background:white}
+.tile{
+  /* Allow for both the gaps between images and the ticket controls below. */
+  --by-width:calc((100% + var(--space)) / var(--columns) - var(--space) - .1px);
+  --by-height:calc((var(--room) + var(--space)) / var(--rows) - var(--space));
+  flex:0 0 min(var(--by-width),max(44px,var(--by-height)));
+  aspect-ratio:1;min-width:0;border-radius:12px;background:white
+}
 .tile .preview{
   display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;
   position:absolute;inset:0;overflow:hidden;font-size:11px
@@ -128,20 +141,33 @@
 .selection .info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:var(--gap)}
 .selection .info dl{grid-area:1/2/4/3}
 .selection .info dd{margin:0}
-@media(max-width:760px) and (orientation:portrait){
-  .gallery{grid-template-columns:repeat(var(--columns),minmax(0,min(var(--tile),15svh)))}
+@media(max-width:850px) and (orientation:portrait){
+  .gallery{--columns:var(--phone);--rows:var(--phone-rows);--space:8px;--room:calc(75svh - 296px - env(safe-area-inset-bottom,0px))}
   .tile>button span{font-size:10px;padding:0 2px}
   .tile{border-radius:9px}
 }
 @media(max-height:720px){
-  .gallery{grid-template-columns:repeat(var(--columns),minmax(0,min(var(--tile),14svh)))}
+  .gallery{--room:calc(100svh - 348px)}
+  .board{--gap:6px}
+  .banner{height:40px}
   .board .choose{display:none}
   .selection .info{row-gap:4px}
   .selection .info dl div{padding:2px 0}
   .tile>button span{font-size:10px;padding:0 2px}
 }
 @media(orientation:landscape) and (max-height:530px){
-  .gallery{grid-template-columns:repeat(var(--columns),minmax(0,13svh))}
+  .layout{grid-template-columns:minmax(0,2.7fr) minmax(142px,1fr)}
+  .gallery{--room:calc(100svh - 215px)}
+  .picture{max-width:calc(100svh - 142px)}
+  .history{padding:5px}
   .tile>button[aria-pressed=true]::before{font-size:10px}
   .selection .info dl{padding:2px 4px}
+}
+
+@media(max-height:720px) and (orientation:portrait) and (max-width:850px){
+  .gallery{--room:calc(100svh - 404px - env(safe-area-inset-bottom,0px))}
+  .picture{max-width:calc(100svh - 426px - env(safe-area-inset-bottom,0px))}
+  .board .history h2{font-size:15px}
+  .history{padding:4px}
+  .board .active>h2{display:none}
 }
