@@ -12,7 +12,7 @@ import {ethers} from "ethers"
 import QuantityDialog from "../UI/QuantityDialog"
 import {validatePurchase} from "../../utils/raffleTickets.mjs"
 
-export default function RaffleFetcher({data,number}) {
+export default function RaffleFetcher({data,number,showImage}) {
   const {address}=useAccount()
   const [amount,setAmount]=useState(1)
   const [loading,setLoading]=useState(false)
@@ -54,10 +54,12 @@ export default function RaffleFetcher({data,number}) {
     } finally {setLoading(false)}
   }
 
-  return <div className={styles.prize} aria-live="polite">
-    <a className={styles.picture} href={openSea(collection,id)} target="_blank" rel="noopener noreferrer" aria-label={"View "+name+" on OpenSea"}>
+  const openTickets=()=>{setNotice("");setTicketModal(true)}
+  return <div className={showImage?styles.prize:styles.selection} aria-live="polite">
+    {showImage && <div className={styles.picture}>
       <Art address={collection} id={id} tokenId={id} name={name} alt={name} className={styles.art}/>
-    </a>
+      <button type="button" disabled={loading || maximum.lte(0)} aria-label={"Choose tickets for "+name} onClick={openTickets}/>
+    </div>}
     <div className={styles.info}>
       <a className={styles.name} href={openSea(collection,id)} target="_blank" rel="noopener noreferrer" title={name}><span>{label}</span> <b>#{id} ↗</b></a>
       <p className={styles.price}>{money(price)} / ticket</p>
@@ -66,7 +68,7 @@ export default function RaffleFetcher({data,number}) {
         <div><dt>Tickets sold</dt><dd>{String(sold)} / {String(total)}</dd></div>
         <div><dt>Your tickets</dt><dd>{String(held)} / {String(limit)}</dd></div>
       </dl>
-      <button className={styles.buy} disabled={loading || maximum.lte(0)} onClick={()=>{setNotice("");setTicketModal(true)}}>
+      <button className={styles.buy} disabled={loading || maximum.lte(0)} onClick={openTickets}>
         {remaining.lte(0)?"Sold out":room.lte(0)?"Wallet limit reached":"Buy tickets"}
       </button>
     </div>

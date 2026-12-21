@@ -1,3 +1,4 @@
+import Art from "../NFTArt"
 import {useEffect, useState} from "react"
 import Image from "next/image"
 import {ethers} from "ethers"
@@ -49,19 +50,28 @@ export default function Listings({address}) {
     </div>
     <div className={styles.layout}>
       <section className={styles.active} aria-label="Active raffles">
-        <div className={styles.picker}>
-          {count>1 ? <>
-            <button aria-label="Previous raffle" onClick={()=>select((selected+count-1)%count)}>‹</button>
-            <select aria-label="Choose raffle" value={selected} onChange={e=>select(Number(e.target.value))}>
-              {active.map(({row,index},i)=><option key={index} value={i}>Raffle {i+1} of {count} · #{String(row[1])}</option>)}
-            </select>
-            <button aria-label="Next raffle" onClick={()=>select((selected+1)%count)}>›</button>
-          </> : <h2>{count ? "Active raffle" : "Raffles"}</h2>}
-        </div>
+        {count>1 ? <>
+          <h2 className={styles.choose}>Choose a prize</h2>
+          <div className={styles.gallery} role="group" aria-label="Raffle prizes"
+            style={{"--columns":count<=5 ? count : Math.ceil(count/2), "--tile":count<=5 ? "30svh" : "17svh"}}>
+            {active.map(({row,index},i)=>{
+              const id=String(row[1])
+              const soldOut=ethers.BigNumber.from(row[3]).gte(row[4])
+              return <div key={index+":"+row[0]+":"+id} className={styles.tile}>
+                <Art address={row[0]} tokenId={id} id={id} alt="" name={"Prize #"+id} className={styles.preview}/>
+                <button type="button" aria-pressed={selected===i}
+                  aria-label={"Raffle "+(i+1)+" · NFT #"+id+(soldOut?" · Sold out":"")}
+                  onClick={()=>select(i)}>
+                  <span>{soldOut?"Sold out":"#"+id}</span>
+                </button>
+              </div>
+            })}
+          </div>
+        </> : <h2>{count ? "Active raffle" : "Raffles"}</h2>}
         {active === null && <p>Loading raffles…</p>}
         {active === undefined && <p>Could not load raffles. {reload}</p>}
         {active?.length === 0 && <p>No active raffles yet</p>}
-        {current && <RaffleFetcher key={current.index+":"+current.row[0]+":"+current.row[1]} data={current.row} number={current.index}/>}
+        {current && <RaffleFetcher showImage={count===1} key={current.index+":"+current.row[0]+":"+current.row[1]} data={current.row} number={current.index}/>}
       </section>
       <section className={styles.history}>
         <h2>Previous winners</h2>

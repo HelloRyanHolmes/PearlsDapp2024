@@ -18,10 +18,9 @@
 .active,.history{border:3px solid var(--ink);border-radius:24px;background:var(--card);box-shadow:0 5px var(--ink);padding:var(--gap);display:flex;flex-direction:column;justify-content:center;gap:var(--gap);min-width:0}
 .history{background:var(--soft)}
 .board h2,.order h2{font-size:clamp(20px,2vw,30px);margin:0}
-.picker,.order>div{display:flex;justify-content:center;align-items:center;gap:10px}
-.picker select,.picker button,.buy,.order>div button,.retry{font:inherit;color:var(--ink);background:white;border:2px solid var(--ink);border-radius:14px;min-height:44px;cursor:pointer;padding:4px 10px}
-.picker button,.order>div button{font-size:28px;line-height:1;min-width:44px}
-.picker select{font-size:clamp(16px,1.4vw,22px);min-width:0;max-width:75%;text-align:center}
+.order>div{display:flex;justify-content:center;align-items:center;gap:10px}
+.buy,.order>div button,.retry{font:inherit;color:var(--ink);background:white;border:2px solid var(--ink);border-radius:14px;min-height:44px;cursor:pointer;padding:4px 10px}
+.order>div button{font-size:28px;line-height:1;min-width:44px}
 .prize{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:var(--gap);align-items:center}
 .picture{display:block;width:100%;max-width:43svh;justify-self:center}
 .art,.thumb{width:100%;aspect-ratio:1;object-fit:contain;background:white;border:2px solid var(--ink);border-radius:16px;display:block;height:auto}
@@ -33,7 +32,7 @@
 .info dl div+div{border-top:1px solid #24183125}
 .buy{box-shadow:0 3px var(--ink);background:var(--accent);color:white;font-size:clamp(17px,1.7vw,24px);padding:8px}
 .buy:disabled,.order button:disabled{opacity:.6;cursor:default}
-.buy:hover:not(:disabled),.picker button:hover{filter:brightness(.93)}
+.buy:hover:not(:disabled){filter:brightness(.93)}
 .results{display:grid;gap:var(--gap)}
 .result{display:grid;grid-template-columns:min(13svh,31%) minmax(0,1fr);align-items:center;text-align:left;gap:12px}
 .result p{font-size:clamp(15px,1.25vw,19px)}
@@ -60,7 +59,6 @@
   .price{font-size:14px}
   .buy{font-size:16px}
   .thumb{border-radius:10px}
-  .picker{gap:5px}
 }
 @media(max-height:660px){
   .board{--gap:6px;padding-top:68px}
@@ -75,7 +73,7 @@
   .top{flex-direction:column}
   .top details,.banner{max-width:100%}
   .top details summary{font-size:11px;padding:3px}
-  .picker select,.name,.price,.result p{font-size:13px}
+  .name,.price,.result p{font-size:13px}
   .result div a,.info dl{font-size:11px}
   .result{gap:4px}
   .history,.active{border-radius:14px}
@@ -93,4 +91,57 @@
   .info dl{font-size:11px}
   .name{font-size:14px}
   .result p span{display:none}
+}
+.picture,.tile{position:relative}
+.picture>button:not(.art),.tile>button{
+  position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;
+  border:0;background:transparent;padding:0;cursor:pointer
+}
+.picture>button:not(.art){border-radius:16px}
+.picture>button.art{position:relative;z-index:1}
+.picture>button:disabled{cursor:default}
+.board .choose{font-size:clamp(17px,2.6svh,25px)}
+.gallery{
+  display:grid;grid-template-columns:repeat(var(--columns),minmax(0,var(--tile)));
+  justify-content:center;gap:clamp(7px,1.2svh,14px);padding:3px
+}
+.tile{aspect-ratio:1;min-width:0;border-radius:12px;background:white}
+.tile .preview{
+  display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;
+  position:absolute;inset:0;overflow:hidden;font-size:11px
+}
+.tile>button{border:2px solid var(--ink);display:grid;align-items:end;justify-items:center}
+.tile>button[aria-pressed=true]{box-shadow:0 0 0 2px white,0 0 0 4px var(--ink)}
+.tile>button[aria-pressed=true]::before{
+  content:"✓";position:absolute;right:-3px;top:-3px;color:white;background:var(--ink);
+  font:800 clamp(12px,1.8svh,18px)/1.45 system-ui;width:1.45em;border-radius:50%
+}
+.tile>button:hover{border-color:var(--accent)}
+.tile>button:focus-visible,.picture>button:focus-visible{outline:3px solid #1453cd;outline-offset:4px}
+.tile>button span{
+  min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  background:#241831ed;color:white;font:700 clamp(11px,1.7svh,16px)/1.45 system-ui;
+  border-radius:7px 7px 0 0;padding:0 5px
+}
+.tile>button[aria-pressed=true] span{background:var(--accent)}
+.tile>button.preview{z-index:1;height:65%;width:100%;overflow-wrap:anywhere}
+.selection .info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:var(--gap)}
+.selection .info dl{grid-area:1/2/4/3}
+.selection .info dd{margin:0}
+@media(max-width:760px) and (orientation:portrait){
+  .gallery{grid-template-columns:repeat(var(--columns),minmax(0,min(var(--tile),15svh)))}
+  .tile>button span{font-size:10px;padding:0 2px}
+  .tile{border-radius:9px}
+}
+@media(max-height:720px){
+  .gallery{grid-template-columns:repeat(var(--columns),minmax(0,min(var(--tile),14svh)))}
+  .board .choose{display:none}
+  .selection .info{row-gap:4px}
+  .selection .info dl div{padding:2px 0}
+  .tile>button span{font-size:10px;padding:0 2px}
+}
+@media(orientation:landscape) and (max-height:530px){
+  .gallery{grid-template-columns:repeat(var(--columns),minmax(0,13svh))}
+  .tile>button[aria-pressed=true]::before{font-size:10px}
+  .selection .info dl{padding:2px 4px}
 }
