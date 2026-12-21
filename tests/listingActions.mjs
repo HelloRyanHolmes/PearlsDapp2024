@@ -55,3 +55,20 @@ for(const path of ["item/polygon","assets/matic","assets/polygon"]) {
   }
 }
 for(const bad of ["",openSea(collection,1).replace("polygon","ethereum"),openSea(collection,1).replace(".io/",".io.example/"),openSea(collection,"x")]) assert.equal(openSeaFields(bad),null)
+
+import {validatePurchase} from "../utils/raffleTickets.mjs"
+const testRows = Array.from({length:10},(_,i)=>[collection,String(i),2,4,100,2,5,cost])
+for(let i=0;i<10;i++){
+  const slotApp={...app,activeRaffles:async()=>i,fetchActiveRaffles:async()=>testRows.slice(0,i)}
+  const next=await plan({app:slotApp})
+  assert.equal(next.args[0],String(i))
+  validatePurchase(testRows[i],testRows[i],3)
+  assert.throws(()=>validatePurchase(testRows[i],testRows[i],4))
+  assert.throws(()=>validatePurchase(testRows[i],testRows[(i+1)%10],1))
+}
+const full={...app,activeRaffles:async()=>10,fetchActiveRaffles:async()=>testRows}
+await assert.rejects(plan({app:full,nft:{...nft,getApproved:async()=>zero}}),/All 10/)
+assert.throws(()=>validatePurchase(testRows[0],undefined,1))
+assert.throws(()=>validatePurchase(testRows[0],{...testRows[0],3:100},1))
+assert.throws(()=>validatePurchase(testRows[0],{...testRows[0],7:1},1))
+console.log("All ten slots, capacity and ticket checks passed")

@@ -1,14 +1,20 @@
+import Art from "../NFTArt"
 import useCollectionName from "../useCollectionName"
-import NFTArt from "../NFTArt"
+import styles from "../../components/RaffleBoard.module.css"
+import {openSea} from "../../utils/listingActions.mjs"
 
-export default function PastWinners({ data }) {
-  const [collection, tokenId, winner] = data
-  const result = { collection, id: String(tokenId), winner }
-  const name = useCollectionName(collection) || "Prize"
-  return <div className="bg-pearl-red text-white border-2 p-2 border-black rounded-xl min-w-0">
-    <NFTArt address={result.collection} id={result.id} alt={"Prize #" + result.id}
-      className="bg-white w-full object-contain rounded-lg" />
-    <h2>{name} #{result.id}</h2>
-    <a className="block truncate underline" href={"https://polygonscan.com/address/" + result.winner}>{result.winner}</a>
-  </div>
+export default function PastWinners({data}) {
+  const [collection,token,winner]=data
+  const id=String(token)
+  const label=useCollectionName(collection)||"Prize"
+  const name=label+" #"+id
+  return <article className={styles.result}>
+    <a href={openSea(collection,id)} aria-label={name} target="_blank" rel="noopener noreferrer">
+      <Art address={collection} tokenId={id} id={id} alt={name} name={name} className={styles.thumb}/>
+    </a>
+    <div>
+      <p title={name}><span>{label}</span> <b>#{id}</b></p>
+      <a href={"https://polygonscan.com/address/"+winner} title={winner} target="_blank" rel="noopener noreferrer">{winner.slice(0,5)}…{winner.slice(-4)}</a>
+    </div>
+  </article>
 }

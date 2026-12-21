@@ -59,6 +59,8 @@ export async function inventory(contract, market, address) {
   })).filter(item => !same(item.collection, AddressZero))
 }
 
+export const maxRaffles = 10
+
 export async function planAction({app, nft, account, market, action, item, other}) {
   if (!same(await app.owner(), account)) throw Error("Connect the contract owner on Polygon.")
   const rows = await inventory(app, market, account)
@@ -76,6 +78,10 @@ export async function planAction({app, nft, account, market, action, item, other
   if (rows.some(matches) || (other && (await inventory(other, !market, account)).some(matches))) {
     throw Error("This NFT is already listed. Remove its existing listing first.")
   }
+  const slot = market ? null : (await app.activeRaffles()).toString()
+  if (!market && (Number(slot) >= maxRaffles || rows.length >= maxRaffles)) {
+    throw Error("All 10 raffles are active. Finish one before adding another.")
+  }
   if (!same(await nft.ownerOf(id), account)) throw Error("The connected owner wallet does not hold this NFT.")
   const approved = await nft.getApproved(id)
   if (!same(approved, app.address) && !await nft.isApprovedForAll(account, app.address)) {
@@ -84,7 +90,6 @@ export async function planAction({app, nft, account, market, action, item, other
   }
   const cost = parseEther(price).toString()
   if (market) return {method:"setMinimartItem", args:[collection, id, cost]}
-  const slot = (await app.activeRaffles()).toString()
   if (rows.some(row => String(row.index) === slot)) throw Error("Raffle slot already occupied. Refresh and try again.")
   return {method:"setRaffleItem", args:[slot, collection, limit, openSea(collection,id), id, total, cost]}
 }

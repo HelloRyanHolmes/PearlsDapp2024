@@ -6,7 +6,7 @@ import { polygonReads } from "../utils/polygonReads"
 import { contractAdds } from "../utils/contractAdds"
 import raffleABI from "../utils/newAbis/raffleabi"
 
-import { inventory, nftABI, openSea, openSeaFields, parseListing, planAction, same } from "../utils/listingActions.mjs"
+import { maxRaffles, inventory, nftABI, openSea, openSeaFields, parseListing, planAction, same } from "../utils/listingActions.mjs"
 import Art from "./NFTArt"
 import { nftKey } from "../utils/gallery.mjs"
 import WalletGallery from "./WalletGallery"
@@ -144,7 +144,8 @@ export default function ListingManager({account, market}) {
     <div className={styles.content}>
       <p>Polygon · Owner wallet {account.slice(0,6)}…{account.slice(-4)}</p>
       <form onSubmit={submit} hidden={!!review}>
-        <fieldset disabled={busy || pending}>
+        {!market && rows && <p role="status">{rows.length} of {maxRaffles} raffles active{rows.length>=maxRaffles ? ". Finish one before adding another." : ""}</p>}
+        <fieldset disabled={busy || pending || (!market && rows?.length>=maxRaffles)}>
           <legend>{market ? "New listing" : "New raffle"}</legend>
           {picked ? <>
             <div className={styles.summary}>
@@ -195,6 +196,7 @@ export default function ListingManager({account, market}) {
         <button disabled={busy || pending} onClick={reload}>Refresh</button>
         {rows?.length === 0 && <p>No active listings.</p>}
         {rows?.map(item=><article key={item.index}>
+          {!market && <h4>Raffle {item.index+1}</h4>}
           {summary(item)}
           {market ? <button disabled={busy} onClick={()=>run(()=>inspect("unlist",item))}>Review unlisting</button> :
             item.sold === "0" ? <button disabled={busy} onClick={()=>run(()=>inspect("delete",item))}>Review deletion</button> :
