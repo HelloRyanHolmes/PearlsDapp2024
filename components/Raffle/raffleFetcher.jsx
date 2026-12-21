@@ -12,13 +12,24 @@ import {ethers} from "ethers"
 import QuantityDialog from "../UI/QuantityDialog"
 import {validatePurchase} from "../../utils/raffleTickets.mjs"
 
-const money=value=>ethers.utils.formatEther(value).replace(/\.0$/,"")+" $PEARLS"
+const amountText=value=>ethers.utils.formatEther(value).replace(/\.0$/,"")
+const money=value=>amountText(value)+" $PEARLS"
 
 export function TicketStats({data}) {
+  const participants=String(data[2])
   const sold=String(data[3]), total=String(data[4]), owned=String(data[5])
   return <div className={styles.stats}>
-    <strong>{money(data[7])}<span> / ticket</span></strong>
-    <div>{sold}<span> / {total}</span> sold</div>
+    <strong>{amountText(data[7])}<em className={styles.currency}> $PEARLS</em><span> / ticket</span></strong>
+    <div className={styles.totals}>
+      <span>{sold}<span className={styles.limit}> / {total}</span> sold</span>
+      <span className={styles.people} title={participants+" participants"}>
+        <svg aria-hidden="true" viewBox="0 0 24 18" width="16" height="12" fill="currentColor">
+          <circle cx="8" cy="5" r="4"/><circle cx="18" cy="6" r="3"/>
+          <path d="M0 18a8 8 0 0 1 16 0H0Zm18 0a10 10 0 0 0-2.6-6.7A6 6 0 0 1 24 17v1Z"/>
+        </svg>
+        <b>{participants}</b> <span>{participants==="1"?"participant":"participants"}</span>
+      </span>
+    </div>
     <p className={styles.owned}>
       <span>Your tickets</span><span>Yours</span> <b>{owned}</b>
     </p>

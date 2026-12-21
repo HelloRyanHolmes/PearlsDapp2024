@@ -107,7 +107,7 @@
 .gallery{
   --columns:var(--wide);--rows:var(--wide-rows);
   --space:clamp(8px,1.4svh,16px);
-  --caption:65px;--room:calc(74svh - 192px);
+  --caption:80px;--room:calc(74svh - 192px);
   display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space);padding:4px
 }
 .card{
@@ -123,6 +123,8 @@
   text-align:center;font:650 14px/1.18 system-ui,sans-serif;
   font-variant-numeric:tabular-nums;color:var(--ink);padding-top:6px
 }
+.unit{display:none}
+.currency{font-style:normal}
 .stats strong{display:block;font-size:clamp(11px,9cqi,18px);font-weight:800}
 .stats div,.stats .owned{font-size:clamp(11px,8cqi,15px);margin:1px 0 0}
 .owned b{font-weight:850}
@@ -132,7 +134,18 @@
   .owned span:last-of-type{display:inline}
 }
 @container (width < 172px){.stats strong span{display:none}}
-@container (width < 104px){.stats div span{display:none}}
+@container (width < 104px){.stats .limit{display:none}}
+.totals{display:flex;flex-direction:column;align-items:center;gap:1px}
+.people{display:inline-flex;align-items:center;gap:.25em}
+.people svg{display:none}
+@container (width >= 225px){
+  .totals{flex-direction:row;justify-content:center;gap:.5em}
+  .people{border-left:1px solid currentColor;padding-left:.5em}
+}
+@container (width < 108px){
+  .people svg{display:block}
+  .people span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
 @container (width < 135px){.stats strong,.stats div,.stats .owned{letter-spacing:-.025em}}
 .order .stats{padding:0}
 .tile .preview{
@@ -158,7 +171,7 @@
 .selection .info dl{grid-area:1/2/3/3}
 .selection .info dd{margin:0}
 @media(max-width:850px) and (orientation:portrait){
-  .gallery{--columns:var(--phone);--rows:var(--phone-rows);--space:8px;--caption:51px;--room:calc(75svh - 272px - env(safe-area-inset-bottom,0px))}
+  .gallery{--columns:var(--phone);--rows:var(--phone-rows);--space:8px;--caption:64px;--room:calc(75svh - 272px - env(safe-area-inset-bottom,0px))}
   .tile>button span{font-size:10px;padding:0 2px}
   .tile{border-radius:9px}
 }
@@ -173,8 +186,8 @@
 }
 @media(orientation:landscape) and (max-height:530px){
   .layout{grid-template-columns:minmax(0,2.7fr) minmax(142px,1fr)}
-  .gallery{--caption:55px;--room:calc(100svh - 182px)}
-  .single{max-width:calc(100svh - 194px)}
+  .gallery{--caption:67px;--room:calc(100svh - 182px)}
+  .single{max-width:calc(100svh - 210px)}
   .history{padding:5px}
   .tile>button[aria-pressed=true]::before{font-size:10px}
   .selection .info dl{padding:2px 4px}
@@ -182,7 +195,7 @@
 
 @media(max-height:720px) and (orientation:portrait) and (max-width:850px){
   .gallery{--room:calc(100svh - 373px - env(safe-area-inset-bottom,0px))}
-  .single{max-width:calc(100svh - 461px - env(safe-area-inset-bottom,0px))}
+  .single{max-width:calc(100svh - 476px - env(safe-area-inset-bottom,0px))}
   .board .history h2{font-size:15px}
   .history{padding:4px}
   .board .active>h2{display:none}
@@ -191,8 +204,18 @@
   .stats strong,.stats div,.stats .owned{font-size:10px;line-height:1.1;letter-spacing:-.04em}
   .stats strong{word-spacing:20cqi}
 }
-@media(orientation:landscape) and (max-height:365px){
-  .gallery{--space:7px;--caption:51px;padding:1px 2px}
+@media(orientation:portrait) and (max-height:610px){
+  .gallery{padding-block:1px}
+  .stats{padding-top:3px}
+  .stats div,.stats .owned{margin:0}
+  .totals{gap:0}
+}
+@media(orientation:landscape) and (max-height:410px){
+  .unit{display:block;font:700 11px/1.2 system-ui,sans-serif}
+  .card .currency{display:none}
+  .totals{gap:0}
+
+  .gallery{--space:7px;--caption:48px;padding:1px 2px}
   .stats{padding-top:2px}
   .stats strong,.stats div,.stats .owned{margin:0;line-height:1}
   .selection .buy{min-height:40px}

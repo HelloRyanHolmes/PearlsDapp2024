@@ -49,6 +49,7 @@ export default function Listings({address}) {
         </defs>
       </svg>
       <Image priority unoptimized style={{filter:"url(#pearl-raffle-key)"}} src={banner} alt="Pearls Raffle" className={styles.banner}/>
+      {count>1 && <p className={styles.unit}>Ticket prices in $PEARLS</p>}
       <OwnerTools key={address}/>
     </div>
     <div className={styles.layout}>
