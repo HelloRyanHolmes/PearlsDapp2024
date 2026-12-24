@@ -34,6 +34,7 @@ export default function PearlsInfoPage() {
           <a href="/stake">Stake</a>
           <a href="/raffle">Raffles</a>
           <a href="/build-a-pearl">Build a Pearl</a>
+          <a href="/pearls/overlays">Overlays</a>
           <External href="https://opensea.io/collection/pearlsnfts">OpenSea</External>
           <External href="https://rarible.com/collection/polygon/0x76840d45545c525be93576864288a7e2800144c7">Rarible</External>
         </nav>
@@ -59,6 +60,7 @@ export default function PearlsInfoPage() {
           <article><h3>Stake</h3><p>Connect your wallet to view your Pearls and staking options.</p><a href="/stake">Open Staking</a></article>
           <article><h3>Raffles</h3><p>See the current NFT raffles in the Oyster Bar.</p><a href="/raffle">View Raffles</a></article>
           <article><h3>Build a Pearl</h3><p>Try the existing builder and combine character traits to create your own Pearl artwork.</p><a href="/build-a-pearl">Open Builder</a></article>
+          <article><h3>Overlays</h3><p>Add original GM, GN and LFG artwork to an NFT or uploaded image.</p><a href="/pearls/overlays">Open Overlays</a></article>
         </div>
       </section>
       <section id="community" className={styles.section}>

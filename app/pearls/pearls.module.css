@@ -12,7 +12,7 @@
 .about { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:24px; }
 .about h2 {text-align:left;}
 .about .nav {justify-content:flex-start;}
-.actions {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.actions {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;}
 .actions article {display:flex;flex-direction:column;align-items:center;text-align:center;background:#ffeded;border:2px solid #241b20;border-radius:12px;padding:16px;}
 .actions article a {margin-top:auto;}
 .roles { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
