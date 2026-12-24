@@ -38,5 +38,5 @@ export function randomize(layers,random=Math.random){
 }
 export function filesFor(layers,selection){
   const selected=normalize(layers,selection);
-  return categories.map(key=>variants(layers,selected,key)[selected[key]]).filter(Boolean);
+  return ['Background','Body','Emotion','Clothes','Eyewear','Hair','Ears','Hand'].map(key=>variants(layers,selected,key)[selected[key]]).filter(Boolean);
 }

@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import {initial,categories,choices,variants,normalize,change,randomize,filesFor} from '../app/build-a-pearl/builderLogic.mjs';
 
 const layers=JSON.parse(fs.readFileSync(new URL('../public/pearl-studio/layers.json',import.meta.url),'utf8'));
-test('original initial trait composition and layer ordering is unchanged',()=>{
+test('initial traits preserved; ears render after hair and before hand',()=>{
   assert.deepEqual(categories,['Background','Body','Emotion','Clothes','Ears','Eyewear','Hair','Hand']);
-  assert.deepEqual(filesFor(layers,initial),['l0-2.webp','l1-0.webp','l5-0.webp','l2-1.webp','l3-7.webp','l6-1.webp','l7-4.webp','l8-13.webp']);
+  assert.deepEqual(filesFor(layers,initial),['l0-2.webp','l1-0.webp','l5-0.webp','l2-1.webp','l6-1.webp','l7-4.webp','l3-7.webp','l8-13.webp']);
   assert.deepEqual(normalize(layers,initial),initial);
 });
 test('body-specific hand and emotion mappings remain exact, invalid hand returns None',()=>{
@@ -40,5 +40,16 @@ test('every original full-resolution trait has a corresponding thumbnail and is 
     for(const key of categories){
       for(const value of choices(layers,state,key))assert.doesNotThrow(()=>change(layers,normalize(layers,state),key,value));
     }
+  }
+});
+
+test('ears overlay hair with optional traits and all body mappings preserved',()=>{
+  for(const body of Object.keys(layers.Body)){
+    const base=normalize(layers,{...initial,Body:body,Hair:'Crazy',Ears:'Taco',Hand:'Sup'});
+    const stack=filesFor(layers,base);
+    assert.ok(stack.indexOf(layers['Ear Assets'].Taco)>stack.indexOf(layers.Hair.Crazy));
+    assert.ok(stack.indexOf(layers['Hand '+body].Sup)>stack.indexOf(layers['Ear Assets'].Taco));
+    const none=filesFor(layers,change(layers,base,'Ears','None'));
+    assert.ok(!none.includes(layers['Ear Assets'].Taco));
   }
 });
