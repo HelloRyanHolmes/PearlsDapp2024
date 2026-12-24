@@ -185,6 +185,12 @@ test("actual empty and non-transitioning stake ignored; one 90-NFT mock uses 2 a
    return v
  }))
  assert.equal(r.status,"verified");assert.equal(r.listing.count,90);assert.equal(r.listing.representativeId,"100");assert.equal(calls,2)
+ const mixed=await proof(fixture("stake-single",(m,p,v)=>{
+   if(m==="eth_getTransactionByHash")return {...v,input:staking.encodeFunctionData("softStakeAll",[ids])}
+   if(m==="eth_call")return staking.encodeFunctionResult("fetchMyNfts",[ids.map(id=>[id,0,id<102?1:p[1]===ethers.utils.hexValue(block)?1:0])])
+   return v
+ }))
+ assert.equal(mixed.status,"verified");assert.equal(mixed.listing.count,88);assert.equal(mixed.listing.representativeId,"102")
  const unchanged=await proof(fixture("stake-single",(m,p,v)=>m==="eth_call"?staking.encodeFunctionResult("fetchMyNfts",[[[3705,0,1]]]):v))
  assert.equal(unchanged.status,"ignored")
 })

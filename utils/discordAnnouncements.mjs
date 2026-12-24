@@ -168,11 +168,20 @@ async function verifyStake({hash,rpc,tx,receipt,block,head,depth}){
   const read=async at=>iface.decodeFunctionResult("fetchMyNfts",await rpc("eth_call",[
     {to:STAKING,from:tx.from,data:iface.encodeFunctionData("fetchMyNfts",[])},tag(at)]))[0]
   const [before,after]=await Promise.all([read(block-1),read(block)])
-  const exactly=(rows,id,status)=>{
+  const status=(rows,id)=>{
     const matches=rows.filter(row=>str(row[0])===id)
-    return matches.length===1&&str(matches[0][2])===status
+    return matches.length===1?str(matches[0][2]):null
   }
-  if(!ids.every(id=>exactly(before,id,"0")&&exactly(after,id,hard?"2":"1")))return done("ignored")
+  const stakedIds=[]
+  for(const id of ids){
+    const prior=status(before,id),next=status(after,id)
+    if(!["0","1","2"].includes(prior)||!["0","1","2"].includes(next))return done("ignored")
+    if(prior==="0"&&next===(hard?"2":"1"))stakedIds.push(id)
+    else if(prior!==next)return done("ignored")
+  }
+  // The inherited Stake All sends every owned NFT, some of which may already
+  // be staked. Only advertise real new state transitions, not unchanged IDs.
+  if(!stakedIds.length)return done("ignored")
   // Hard custody transactions also need each actual ERC721 transfer to staking.
   if(hard){
     const logIds=[]
@@ -183,13 +192,13 @@ async function verifyStake({hash,rpc,tx,receipt,block,head,depth}){
          !validLog(log,receipt)||number(log.transactionIndex)!==number(receipt.transactionIndex))return done("ignored")
       logIds.push(ethers.BigNumber.from(log.topics[3]).toString())
     }
-    if(logIds.length!==ids.length||new Set(logIds).size!==ids.length||!ids.every(id=>logIds.includes(id)))return done("ignored")
+    if(logIds.length!==stakedIds.length||new Set(logIds).size!==stakedIds.length||!stakedIds.every(id=>logIds.includes(id)))return done("ignored")
   }
   const check=await rpc("eth_getBlockByNumber",[tag(block),false])
   if(!check||!same(check.hash,receipt.blockHash))return done("pending")
   return {status:"verified",listing:{kind:"stake",hash:hash.toLowerCase(),contract:STAKING.toLowerCase(),
     block,blockHash:receipt.blockHash.toLowerCase(),collection:PEARL_NFT.toLowerCase(),
-    name:"Pearls",recipient,count:ids.length,...(ids.length===1?{id:ids[0]}:{representativeId:ids[0]})}}
+    name:"Pearls",recipient,count:stakedIds.length,...(stakedIds.length===1?{id:stakedIds[0]}:{representativeId:stakedIds[0]})}}
 }
 function stakeEmbed(l){
   const one=l.count===1,wallet=l.recipient.slice(0,6)+"..."+l.recipient.slice(-4)
