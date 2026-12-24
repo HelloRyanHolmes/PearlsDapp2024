@@ -115,3 +115,13 @@ body:has(.quantity-dialog[open]) { overflow: hidden; }
 @media (min-width: 890px) {
   .pearl-mobile-menu-toggle, .pearl-mobile-nav, .pearl-mobile-nav-backdrop { display: none !important; }
 }
+@media (max-width: 889px) {
+  /* Keep the connected network/switch controls readable; let the balance wrap. */
+  .pearl-wallet > div.block { flex: 0 0 auto; max-width: none; }
+  .pearl-wallet button[aria-label^="Switch wallet"] { flex-shrink: 0; }
+}
+@media (max-width: 360px) {
+  .pearl-wallet button[aria-label^="Switch wallet"] { font-size: 11px; padding-inline: 4px; }
+  .pearl-wallet button[aria-label^="Switch wallet"] small { font-size: 10px; }
+  .pearl-wallet > div:not(.block) { font-size: 11px; padding-inline: 3px; }
+}
