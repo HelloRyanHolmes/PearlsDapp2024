@@ -15,6 +15,8 @@ import Background from "./Background"
 import NFTArt from "./NFTArt"
 import { polygonReads } from "@/utils/polygonReads"
 import { activeSigner } from "@/utils/activeSigner"
+import { stakingRows, stakingRewardLabel } from "@/utils/stakingRewards.mjs"
+import { openSea } from "@/utils/listingActions.mjs"
 
 const Staking = () => {
   const { isConnected, address } = useAccount()
@@ -32,10 +34,7 @@ const Staking = () => {
     let cancelled = false
     const contract = new ethers.Contract(contractAdds.stakingPearls, pearlabi, polygonReads())
     contract.fetchMyNfts({ from: address }).then(rows => {
-      const items = rows.map(([id, reward, status]) => ({
-        tokenId: String(id), reward: ethers.utils.formatEther(reward),
-        stakeType: Number(status), name: "Pearls #" + id,
-      }))
+      const items = stakingRows(rows)
       if (!cancelled) setResult({ address, items })
     }).catch(() => {
       if (!cancelled) setResult({ address, error: true })
@@ -212,17 +211,12 @@ const Staking = () => {
                     <div key={item.tokenId} className="m-2 bg-gradient-to-br from-red-800 via-pearl-red to-red-900 border-2 p-2 border-black w-64 rounded-xl">
                       <div className="flex flex-col justify-center items-center">
                         <div className=' rounded-lg bg-white w-full overflow-hidden relative group hover:scale-110 hover:border-2 hover:border-white transition-all duration-300 ease-in-out hover:shadow-black hover:shadow-2xl hover:z-50'>
-                          <h1 className="text-black absolute bg-white group-hover:hidden rounded-br-xl px-3 py-0.5 top-0 left-0">{item.name}</h1>
-                          <NFTArt address={contractAdds.pearlNFT} id={item.tokenId} alt={item.name} className=' bg-white w-full h-full object-cover ' width={100} height={100} />
+                          <h1 className="text-black absolute bg-white pointer-events-none group-hover:hidden rounded-br-xl px-3 py-0.5 top-0 left-0">{item.name}</h1>
+                          <NFTArt address={contractAdds.pearlNFT} id={item.tokenId} alt={item.name} openSeaHref={openSea(contractAdds.pearlNFT, item.tokenId)} className=' bg-white w-full h-full object-cover ' width={100} height={100} />
                         </div>
                         <div className='grid grid-cols-1 gap-3 w-full mt-2 bg-white/50 border-x-4 border-white px-2 rounded-full shadow-inner'>
                           
-                          {
-                            Number(item.reward)>0 ?
-                            <h1 className={`text-black  `}>Reward: {Number(item.reward).toFixed(1)}</h1>:
-                            <h1 className={`text-black  `}>Stake to get rewards</h1>
-                          }
-                          {/* <h1 className="text-black">Stake Type: {item.stakeType}</h1> */}
+                          <h1 className="text-black break-words">{stakingRewardLabel(item)}</h1>
                         </div>
                         <div className='grid grid-cols-1 gap-2 w-full mt-2'>
                           {item.stakeType == "1" && <button onClick={()=>{claim(item.tokenId)}} className=" bg-white border-black border-2 hover:bg-pearl-red hover:border-white hover:text-white cursor-pointer w-full text-black p-2 rounded-md">Claim</button>}
