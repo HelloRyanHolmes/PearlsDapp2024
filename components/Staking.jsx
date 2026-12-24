@@ -1,4 +1,5 @@
 "use client"
+import {queueAnnouncement} from "../utils/announcementClient"
 import { useAccount } from 'wagmi';
 import Image from "next/image";
 import Swal from 'sweetalert2';
@@ -51,7 +52,8 @@ const Staking = () => {
     try {
       const contract = await stakingSetup();
       const res = await contract?.claim(tokenId);
-      await res.wait();
+      const receipt = await res.wait();
+      if(receipt.status===1)queueAnnouncement(receipt.transactionHash||res.hash);
 
       setLoader(false);
       Swal.fire({
@@ -87,7 +89,8 @@ const Staking = () => {
       })
 
       const res = await contract?.claimAll(tokenIds);
-      await res.wait();
+      const receipt = await res.wait();
+      if(receipt.status===1)queueAnnouncement(receipt.transactionHash||res.hash);
 
       setLoader(false);
       Swal.fire({
@@ -117,7 +120,8 @@ const Staking = () => {
     try {
       const contract = await stakingSetup();
       const res = await contract?.softStake(tokenId);
-      await res.wait();
+      const receipt = await res.wait();
+      if(receipt.status===1)queueAnnouncement(receipt.transactionHash||res.hash);
       Swal.fire({
         title: 'Staked!',
         text: 'NFT was Staked!',
@@ -150,7 +154,8 @@ const Staking = () => {
         tokenIds.push(tokenId);
       })
       const res = await contract?.softStakeAll(tokenIds);
-      await res.wait();
+      const receipt = await res.wait();
+      if(receipt.status===1)queueAnnouncement(receipt.transactionHash||res.hash);
       Swal.fire({
         title: 'Staked!',
         text: 'NFTs were Staked',
@@ -178,16 +183,19 @@ const Staking = () => {
 
       {(!isConnected || !isClient) && <><Background /><div className="relative min-h-[100svh] grid place-items-center pt-24 pb-8"><WalletPrompt title="Pearls Staking">Connect your wallet to see your Pearls and rewards.</WalletPrompt></div></>}
       {isConnected && isClient && <div className="w-full pt-24">
-            <div className=' px-2 rounded-lg max-md:w-[90%] md:w-[60%] mx-auto'><Image className=' rounded-lg ' src={stakingBanner} alt={"staking banner"}  width={1000} height={1000} /></div>
-            
-            <div className=" rounded-t-lg border-2 border-black mt-10 w-32 mx-auto py-1 px-2 border-b-0 flex flex-col bg-pearl-red">
-              <h2 className="text-sm text-white pb-1">You Own:</h2>
-              <h3 className="bg-white rounded text-lg">{current?.items ? displayNFT.length : "..."} NFTs</h3>
+            <div className="flex justify-center w-[90%] md:w-[60%] max-w-[1000px] mx-auto px-2">
+              <Image className="block w-full h-auto rounded-lg mx-auto" src={stakingBanner} alt="staking banner" width={1000} height={1000} />
             </div>
-            <h1 className="my-5">Stake your PEARL NFTs to get 10 $PEARLS daily!</h1>
-            <div className="flex justify-center items-center w-[94%] max-w-sm mx-auto bg-red-500/50 rounded-xl border-2 border-black">
-              <button onClick={()=>{setUnstakedList(true)}} className={` transition-all duration-300 ease-in-out transform w-1/2 min-h-11 hover:brightness-125 text-white p-2 rounded-md m-2 ${ unstakedList && " bg-pearl-red border-2 border-black " } `}>Not Staked</button>
-              <button onClick={()=>{setUnstakedList(false)}} className={` transition-all duration-300 ease-in-out transform w-1/2 min-h-11 hover:brightness-125 text-white p-2 rounded-md m-2 ${ !unstakedList && " bg-pearl-red border-2 border-black " } `}>Staked</button>
+            <h1 className="mt-5 mb-4 px-3">Stake your Pearls NFTs to get 10 $PEARLS daily!</h1>
+            <div className="w-[94%] max-w-sm mx-auto flex flex-col items-center">
+              <div className="rounded-t-lg border-2 border-black w-32 py-1 px-2 border-b-0 flex flex-col bg-pearl-red">
+                <h2 className="text-sm text-white pb-1">You Own:</h2>
+                <h3 className="bg-white rounded text-lg">{current?.items ? displayNFT.length : "..."} NFTs</h3>
+              </div>
+              <div className="flex justify-center items-center w-full bg-red-500/50 rounded-xl border-2 border-black">
+              <button aria-pressed={unstakedList} onClick={()=>{setUnstakedList(true)}} className={` transition-all duration-300 ease-in-out transform w-1/2 min-h-11 hover:brightness-125 text-white p-2 rounded-md m-2 ${ unstakedList && " bg-pearl-red border-2 border-black " } `}>Not Staked</button>
+              <button aria-pressed={!unstakedList} onClick={()=>{setUnstakedList(false)}} className={` transition-all duration-300 ease-in-out transform w-1/2 min-h-11 hover:brightness-125 text-white p-2 rounded-md m-2 ${ !unstakedList && " bg-pearl-red border-2 border-black " } `}>Staked</button>
+              </div>
             </div>
             
             <div className="flex justify-center items-center mt-6 bg-white/10 rounded-xl w-fit mx-auto">

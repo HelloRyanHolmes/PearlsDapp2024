@@ -21,7 +21,7 @@ export function validToken(address, id) {
 export function publicURL(value) {
   const u = new URL(value)
   if (u.protocol !== 'https:' || u.port || u.username || u.password || isIP(u.hostname) ||
-      !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname) || /(^|\.)(localhost|local|internal|vercel\.app|dapps\.tacotribe\.shop)$/.test(u.hostname.replace(/\.$/, ''))) {
+      !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(u.hostname) || /(^|\.)(localhost|local|internal|vercel\.app|dapps\.tacotribe\.shop|oysterbar\.tacotribe\.shop)$/.test(u.hostname.replace(/\.$/, ''))) {
     throw new Error('Not a public HTTPS URL')
   }
   return u

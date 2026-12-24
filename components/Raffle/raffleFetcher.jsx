@@ -1,3 +1,4 @@
+import {queueAnnouncement} from "../../utils/announcementClient"
 import Art from "../NFTArt"
 import useCollectionName from "../useCollectionName"
 import styles from "../../components/RaffleBoard.module.css"
@@ -70,7 +71,8 @@ export default function RaffleFetcher({data,number,showImage}) {
       const ready=raffle.connect(await activeSigner(address))
       await ready.callStatic.enterPearlRaffle(number,amount)
       const tx=await ready.enterPearlRaffle(number,amount)
-      await tx.wait()
+      const receipt=await tx.wait()
+      if(receipt.status===1)queueAnnouncement(receipt.transactionHash||tx.hash)
       window.location.reload()
     } catch(error){
       setNotice(error.code==="RAFFLE_CHANGED"?error.message:"Check your wallet, balance and Polygon connection, then refresh.")

@@ -1,4 +1,5 @@
 "use client"
+import {queueAnnouncement} from "../utils/announcementClient"
 import { useEffect, useRef, useState } from "react"
 import { ethers } from "ethers"
 import { activeSigner } from "../utils/activeSigner"
@@ -109,6 +110,7 @@ export default function ListingManager({account, market}) {
     catch {
       throw Error("Confirmation unavailable. Check the transaction on PolygonScan and refresh before retrying.")
     }
+    if (receipt.status===1&&!market&&(method==="setRaffleItem"||method==="declareWinner"))queueAnnouncement(receipt.transactionHash||tx.hash)
     if (!live.current) return
     if (!receipt.status) throw Error("Transaction failed. Check the receipt.")
     setPending(false)

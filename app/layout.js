@@ -1,3 +1,4 @@
+import AnnouncementRetry from "../components/AnnouncementRetry"
 import Navbar from "../components/Navbar"
 import "./globals.css";
 import candybeans from "next/font/local"
@@ -56,6 +57,7 @@ export default function RootLayout({ children }) {
         <Providers>
           <ToastContainer />
           <Navbar />
+          <AnnouncementRetry />
           {children}
         </Providers>
       </body>
