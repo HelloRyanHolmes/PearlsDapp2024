@@ -1,16 +1,10 @@
-# Pearls information archive: release blocker
+# Condensed Pearls information page
 
-This is a private, explicitly incomplete preview. Do not redirect pearls.tacotribe.shop, expose this route in production, or delete WordPress until the original content, exact page structure, and overlay functionality have been recovered and verified.
+The owner explicitly chose a concise information page rather than exact WordPress replication.
 
-Recovered from the owner's Website-Optimization archive:
-- pearls-nav-original.json and pearls-before-oyster.json: verified navigation targets (including marketplace collection, Whitepaper, builder and mint).
-- media-audit.json and public-after.json: original page-to-art mapping for /, /home/, /about/, /burn/, /generator/.
-- pearls-delivery/images and plugin mapping: exact optimized WebP bytes installed for the original website. Local copies are used for the preview.
-- The overlay thumbnails are NOT complete source/downloadable images.
+Sources:
+- Official Pearls Whitepaper About, https://pearls.gitbook.io/pearls/ (accessed Dec 2026): original launch history, current Polygon focus, community and guiding values, summarized without carrying over historical promises.
+- Owner's Website-Optimization archive: pearls-nav-original.json and pearls-before-oyster.json provide marketplace and Whitepaper links; media-audit.json and public-after.json describe page-to-original-art. The optimized image bytes are copied unchanged.
+- Existing Oyster Bar routes: /, /stake, /raffle and /build-a-pearl, verified in source.
 
-Missing:
-- Original rendered HTML/body text, CSS layout, call-to-action copy, section ordering and any FAQ/social destinations not present in archives.
-- Complete WordPress overlay generator scripts/links, source images and export functionality.
-- The archived Merch link pointed at YouTube rather than an actual storefront; not included as a shop destination.
-
-No existing stake, raffle, mini mart, mint, builder, or API routes changed. This preview is noindex and not linked from the global navigation until the release blocker is resolved.
+Omissions and migration caveats: inaccessible WordPress text and CSS, old Burn page and instructions, Merch URL (archive had a YouTube destination), and old overlay generator. The nine recovered overlay images are thumbnails only; they and the burn banner are retained in the archive history, not presented as functional features. Do not silently replace or delete the old generator. Before retiring WordPress, confirm the user accepts losing that particular overlay feature or obtain the complete original generator/download assets. Preserve all existing DApp routes and builder alias. No claims about current rewards, eligibility, token supply, or burn behavior are made.
