@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {initial,categories,choices,variants,normalize,change,randomize,filesFor} from './builderLogic.mjs';
-import {SIZE,OVERLAYS,nftImagePath,fitImage} from '../pearls/overlays/overlayLogic.mjs';
+import {SIZE,overlaysFor,compatibleOverlay,nftImagePath,fitImage} from '../pearls/overlays/overlayLogic.mjs';
 import styles from './studio.module.css';
 
 const layerPath=file=>'/pearl-studio/'+file;
@@ -30,6 +30,8 @@ async function decodeBlob(blob){
 export default function PearlStudio(){
   const [mode,setMode]=useState('build'),[dark,setDark]=useState(false),[layers,setLayers]=useState(null),[selected,setSelected]=useState(initial),[overlay,setOverlay]=useState('');
   const [category,setCategory]=useState('Background');
+  const activeOverlay=compatibleOverlay(overlay,mode,selected.Body);
+  const visibleOverlays=overlaysFor(mode,selected.Body);
   const [nftId,setNftId]=useState(''),[nftImage,setNftImage]=useState(null),[uploadImage,setUploadImage]=useState(null);
   const [busy,setBusy]=useState(false),[ready,setReady]=useState(false),[status,setStatus]=useState('Loading artwork.'),[loadError,setLoadError]=useState(false),[drawError,setDrawError]=useState(false),[retry,setRetry]=useState(0),[renderRetry,setRenderRetry]=useState(0);
   const canvasRef=useRef(null),cache=useRef(new Map()),loadRequest=useRef(0),drawRequest=useRef(0),active=useRef(null),png=useRef(null);
@@ -45,6 +47,8 @@ export default function PearlStudio(){
   },[retry]);
 
   useEffect(()=>()=>{active.current?.abort();loadRequest.current++;drawRequest.current++;if(png.current)URL.revokeObjectURL(png.current);},[]);
+
+  useEffect(()=>{if(overlay!==activeOverlay)setOverlay(activeOverlay);},[overlay,activeOverlay]);
 
   function chooseMode(next){
     if(next===mode)return;
@@ -100,7 +104,7 @@ export default function PearlStudio(){
     (async()=>{
       try{
         const art=await Promise.all(layerFiles.map(loadLayer));
-        const overlayImage=overlay?await imageFromURL(overlayPath(overlay)):null;
+        const overlayImage=activeOverlay?await imageFromURL(overlayPath(activeOverlay)):null;
         if(serial!==drawRequest.current)return;
         context.clearRect(0,0,SIZE,SIZE);
         if(mode==='build'){for(const image of art)context.drawImage(image,0,0);}
@@ -113,11 +117,11 @@ export default function PearlStudio(){
       }catch(error){if(serial===drawRequest.current){setDrawError(true);setStatus(error.message||'Artwork could not be loaded.');}}
     })();
     return ()=>{drawRequest.current++;};
-  },[mode,layers,selected,nftImage,uploadImage,overlay,retry,renderRetry]);
+  },[mode,layers,selected,nftImage,uploadImage,activeOverlay,retry,renderRetry]);
 
   function download(){
     if(!ready||!png.current)return;
-    const a=document.createElement('a');a.href=png.current;a.download='my-pearl'+(overlay?'-'+overlay:'')+'.png';
+    const a=document.createElement('a');a.href=png.current;a.download='my-pearl'+(activeOverlay?'-'+activeOverlay:'')+'.png';
     document.body.appendChild(a);a.click();a.remove();
   }
 
@@ -150,8 +154,8 @@ export default function PearlStudio(){
     </div>
     <section id="overlays" className={styles.overlays}>
       <h2>Choose an overlay</h2>
-      <div className={styles.tiles}><button type="button" aria-pressed={!overlay} onClick={()=>selectOverlay('')}>No overlay</button>
-        {OVERLAYS.map(name=><button key={name} type="button" aria-pressed={overlay===name} onClick={()=>selectOverlay(name)}><img src={overlayPath(name)} alt=""/><span>{name.replace('-',' · ')}</span></button>)}
+      <div className={styles.tiles+(mode==='build'?' '+styles.matchingTiles:'')}><button type="button" aria-pressed={!activeOverlay} onClick={()=>selectOverlay('')}>No overlay</button>
+        {visibleOverlays.map(name=><button key={name} type="button" aria-pressed={activeOverlay===name} onClick={()=>selectOverlay(name)}><img src={overlayPath(name)} alt=""/><span>{name.replace('-',' · ')}</span></button>)}
       </div>
     </section>
     <footer className={styles.footer}><a href="/pearls">About Pearls</a><a href="/">Oyster Bar</a></footer>
