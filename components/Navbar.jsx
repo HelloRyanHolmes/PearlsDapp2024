@@ -61,6 +61,10 @@ export default function Navbar() {
             <NavButton upImage={mintBtnUp} downImage={mintBtnDown} selected={params == "/" ? true : false} link={"/"} />
             <NavButton upImage={stakeBtnUp} downImage={stakeBtnDown} selected={params == "/stake" ? true : false} link={"/stake"} />
             <NavButton upImage={raffleBtnUp} downImage={raffleBtnDown} selected={params == "/raffle" ? true : false} link={"/raffle"} />
+            <a href="/pearls" aria-current={params === "/pearls" ? "page" : undefined}
+                className="min-h-11 flex items-center justify-center shrink-0 rounded-lg border-2 border-black px-2 text-sm bg-[#FFD6DD] text-black hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-black">
+                About
+            </a>
             <a href="/build-a-pearl" target="_blank" rel="noopener noreferrer" aria-label="Build a Pearl" className="group w-20 min-[890px]:w-12">
                 <Image src={buildUp} alt="" className="group-hover:hidden" />
                 <Image src={buildDown} alt="" className="hidden group-hover:block" />
@@ -79,6 +83,10 @@ export default function Navbar() {
                 <NavButton upImage={mintBtnUp} downImage={mintBtnDown} selected={params == "/" ? true : false} link={"/"} />
                 <NavButton upImage={stakeBtnUp} downImage={stakeBtnDown} selected={params == "/stake" ? true : false} link={"/stake"} />
                 <NavButton upImage={raffleBtnUp} downImage={raffleBtnDown} selected={params == "/raffle" ? true : false} link={"/raffle"} />
+            <a href="/pearls" aria-current={params === "/pearls" ? "page" : undefined}
+                className="min-h-11 flex items-center justify-center shrink-0 rounded-lg border-2 border-black px-2 text-sm bg-[#FFD6DD] text-black hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-black">
+                About
+            </a>
             <a href="/build-a-pearl" target="_blank" rel="noopener noreferrer" aria-label="Build a Pearl" className="group w-20 min-[890px]:w-12">
                 <Image src={buildUp} alt="" className="group-hover:hidden" />
                 <Image src={buildDown} alt="" className="hidden group-hover:block" />
