@@ -39,7 +39,7 @@ export default function WalletSession({children}) {
       setPicker(supportsPicker(provider))
       const list = await readAccounts(provider,request)
       if (id !== seq.current) return
-      const active = reconcile(getConfig(),connector,address,list,request ? null : choice.current,select)
+      const active = reconcile(getConfig(),connector,address,list,request ? null : choice.current,select,provider)
       if (!active) return
       choice.current = active
       setAccounts(list)

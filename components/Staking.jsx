@@ -1,6 +1,7 @@
 "use client"
 import {queueAnnouncement} from "../utils/announcementClient"
 import { useAccount } from 'wagmi';
+import { getAccount } from '@wagmi/core';
 import Image from "next/image";
 import Swal from 'sweetalert2';
 import { useEffect, useRef, useState } from 'react';
@@ -18,9 +19,10 @@ import { activeSigner } from "@/utils/activeSigner"
 import { stakingRows, stakingRewardLabel } from "@/utils/stakingRewards.mjs"
 import { openSea } from "@/utils/listingActions.mjs"
 import { claimableTokenIds, claimErrorMessage, runClaimBatches, MAX_CLAIM_BATCH } from "@/utils/claimBatches.mjs"
+import { beginStakingAction, rememberStakingPending, forgetStakingPending, reconcileStakingPending, settleStakingTransaction } from "@/utils/stakingSession.mjs"
 
 const Staking = () => {
-  const { isConnected, address } = useAccount()
+  const { isConnected, address, connector } = useAccount()
   const [isClient, setIsClient] = useState(false)
   const { loader, setLoader } = useGlobalContext();
   const [unstakedList, setUnstakedList] = useState(false);
@@ -28,10 +30,32 @@ const Staking = () => {
   const [retry, setRetry] = useState(0)
   const [claimBusy, setClaimBusy] = useState(false)
   const [claimProgress, setClaimProgress] = useState(null)
-  const claimLock = useRef(false)
-  const pendingClaim = useRef(null)
+  const requestRevision = useRef(0)
   const mounted = useRef(false)
   useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
+  function isWalletCurrent(walletAddress) {
+    const selected=getAccount()
+    return mounted.current && Boolean(walletAddress) && selected.isConnected &&
+      selected.address?.toLowerCase()===walletAddress.toLowerCase() &&
+      selected.connector===connector
+  }
+  function showProgress(walletAddress,message,hash) {
+    if(isWalletCurrent(walletAddress))setClaimProgress({address:walletAddress,message,hash})
+  }
+  function refreshRewards() {
+    if(!isWalletCurrent(address))return
+    requestRevision.current++
+    setResult(null)
+    setRetry(n=>n+1)
+  }
+  useEffect(()=>{
+    const refresh=event=>{
+      if(event.detail?.address?.toLowerCase()===address?.toLowerCase())refreshRewards()
+    }
+    window.addEventListener('pearls-staking-refresh',refresh)
+    return ()=>window.removeEventListener('pearls-staking-refresh',refresh)
+  },[address,connector])
+
   const current = result?.address === address ? result : null
   const displayNFT = current?.items || []
 
@@ -39,209 +63,156 @@ const Staking = () => {
     setIsClient(true)
     if (!isConnected || !address) return
     let cancelled = false
+    const revision=requestRevision.current
     const contract = new ethers.Contract(contractAdds.stakingPearls, pearlabi, polygonReads())
     contract.fetchMyNfts({ from: address }).then(rows => {
       const items = stakingRows(rows)
-      if (!cancelled) setResult({ address, items })
+      if (!cancelled && revision===requestRevision.current) setResult({ address, items })
     }).catch(() => {
-      if (!cancelled) setResult({ address, error: true })
+      if (!cancelled && revision===requestRevision.current) setResult({ address, error: true })
     })
     return () => { cancelled = true }
   }, [isConnected, address, retry])
 
-  async function stakingSetup() {
-    return new ethers.Contract(contractAdds.stakingPearls, pearlabi, await activeSigner(address))
+  async function stakingSetup(walletAddress) {
+    if (!isWalletCurrent(walletAddress)) throw Error('Selected wallet changed')
+    const signer=await activeSigner(walletAddress)
+    if (!isWalletCurrent(walletAddress)) throw Error('Selected wallet changed')
+    return new ethers.Contract(contractAdds.stakingPearls, pearlabi, signer)
+  }
+
+  async function freshItems(walletAddress) {
+    const contractRead = new ethers.Contract(contractAdds.stakingPearls, pearlabi, polygonReads())
+    return stakingRows(await contractRead.fetchMyNfts({ from: walletAddress }))
+  }
+
+  function startAction(walletAddress) {
+    if (loader || claimBusy || !isWalletCurrent(walletAddress)) return null
+    const release=beginStakingAction(walletAddress)
+    if(!release)showProgress(walletAddress,'A staking transaction is already in progress for this wallet.')
+    return release
+  }
+
+  function finishAction(walletAddress,release) {
+    release()
+    // Old account-scope callbacks can still finish after a user switches away
+    // and back. Notify only the currently mounted view for the original wallet.
+    if(isWalletCurrent(walletAddress)) {
+      setLoader(false)
+      setClaimBusy(false)
+    }
+    window.dispatchEvent(new CustomEvent('pearls-staking-refresh',{detail:{address:walletAddress}}))
+  }
+
+  async function singleStakingAction(method, tokenId) {
+    const walletAddress=address
+    const release=startAction(walletAddress)
+    if(!release)return
+    setLoader(true)
+    const isClaim=method==='claim'
+    showProgress(walletAddress,'Checking current rewards and staking status.')
+    try {
+      await reconcileStakingPending(walletAddress,polygonReads(),queueAnnouncement)
+      const items=await freshItems(walletAddress)
+      if(!isWalletCurrent(walletAddress))return
+      const ids=isClaim?claimableTokenIds(items):items.filter(item=>item.stakeType===0).map(item=>item.tokenId)
+      const selected=method==='softStakeAll'?ids:ids.filter(id=>id===String(tokenId))
+      if(!selected.length) {
+        showProgress(walletAddress,isClaim?'No claimable PEARLS for this NFT.':'No unstaked Pearls selected.')
+        return
+      }
+      const contract=await stakingSetup(walletAddress)
+      const transaction=method==='softStakeAll'?await contract.softStakeAll(selected):
+        method==='softStake'?await contract.softStake(selected[0]):await contract.claim(selected[0])
+      showProgress(walletAddress,'Waiting for transaction to confirm.',transaction.hash)
+      await settleStakingTransaction(walletAddress,transaction,queueAnnouncement)
+      if(isWalletCurrent(walletAddress)) {
+        showProgress(walletAddress,isClaim?'PEARLS claimed successfully.':'Pearls staked successfully.')
+        // The success dialog is informational. It never reloads or changes the wallet.
+        void Swal.fire({
+          title:isClaim?'Pearls Claimed!':'Staked!',
+          text:isClaim?'Pearls were claimed!':method==='softStakeAll'?'NFTs were staked!':'NFT was staked!',
+          icon:'success',confirmButtonText:'LFG!',confirmButtonColor:'#facc14',
+          customClass:{container:'border-8 border-black',popup:'bg-white rounded-2xl border-8 border-black',
+            image:'-mb-5',confirmButton:'w-40 text-black'}
+        })
+      }
+    } catch(error) {
+      showProgress(walletAddress,claimErrorMessage(error),error.pendingHash)
+    } finally {
+      finishAction(walletAddress,release)
+    }
   }
 
   async function claim(tokenId) {
-    setLoader(true);
-    try {
-      const contract = await stakingSetup();
-      const res = await contract?.claim(tokenId);
-      const receipt = await res.wait();
-      if(receipt.status===1)queueAnnouncement(receipt.transactionHash||res.hash);
-
-      setLoader(false);
-      Swal.fire({
-        title: 'Pearls Claimed!',
-        text: 'Pearls was claimed!',
-        icon: 'success',
-        imageAlt: "Pearls!",
-        confirmButtonText: 'LFG!',
-        confirmButtonColor: "#facc14",
-        customClass: {
-          container: "border-8 border-black",
-          popup: "bg-white rounded-2xl border-8 border-black",
-          image: "-mb-5",
-          confirmButton: "w-40 text-black"
-        }
-      }).then((res)=>{window.location.reload()});
-    }
-    catch (err) {
-      setLoader(false);
-      console.log(err);
-    }
+    return singleStakingAction('claim',tokenId)
   }
 
   async function claimAll() {
-    if (claimLock.current || loader || !address) return
-    const walletAddress = address
-    const pendingKey = 'pearls-claim-pending-v1:' + walletAddress.toLowerCase()
-    const remember = (hash, nonce) => {
-      pendingClaim.current = { address: walletAddress, hash, nonce }
-      try { localStorage.setItem(pendingKey, JSON.stringify({ hash, nonce })) } catch {}
-    }
-    const forget = () => {
-      if (pendingClaim.current?.address === walletAddress) pendingClaim.current = null
-      try { localStorage.removeItem(pendingKey) } catch {}
-    }
-    claimLock.current = true
+    const walletAddress=address
+    const release=startAction(walletAddress)
+    if(!release)return
     setClaimBusy(true)
-    setClaimProgress({ address: walletAddress, message: 'Checking your current rewards…' })
-    let result
-    let pendingHash
+    showProgress(walletAddress,'Checking your current rewards.')
+    let result,pendingHash
     try {
-      const reads = polygonReads()
-      let previous = pendingClaim.current?.address === walletAddress ? pendingClaim.current : null
-      if (!previous) {
-        try { previous = JSON.parse(localStorage.getItem(pendingKey) || 'null') } catch {}
-      }
-      if (previous && /^0x[a-f0-9]{64}$/i.test(previous.hash || '')) {
-        pendingHash = previous.hash
-        const previousReceipt = await reads.getTransactionReceipt(previous.hash)
-        if (previousReceipt) {
-          if (previousReceipt.status === 1) queueAnnouncement(previousReceipt.transactionHash || previous.hash)
-          forget()
-          pendingHash = undefined
-        } else if (Number.isInteger(previous.nonce) && (await reads.getTransactionCount(walletAddress, 'latest')) > previous.nonce) {
-          // The old nonce is settled (possibly replaced); fresh contract state is authoritative.
-          forget()
-          pendingHash = undefined
-        } else throw Object.assign(new Error('Previous claim still pending'), { code: 'PENDING_CLAIM' })
-      }
-
-      // Always fetch again so a retry cannot reuse the stale list or claim zero-reward/unstaked NFTs.
-      const contractRead = new ethers.Contract(contractAdds.stakingPearls, pearlabi, reads)
-      const items = stakingRows(await contractRead.fetchMyNfts({ from: walletAddress }))
-      setResult({ address: walletAddress, items })
-      const tokenIds = claimableTokenIds(items)
-      if (!tokenIds.length) {
-        setClaimProgress({ address: walletAddress, message: 'No claimable PEARLS yet.' })
+      await reconcileStakingPending(walletAddress,polygonReads(),queueAnnouncement)
+      const items=await freshItems(walletAddress)
+      if(!isWalletCurrent(walletAddress))return
+      const tokenIds=claimableTokenIds(items)
+      if(!tokenIds.length) {
+        showProgress(walletAddress,'No claimable PEARLS yet.')
         return
       }
-      const minimumBatches = Math.ceil(tokenIds.length / MAX_CLAIM_BATCH)
-      if (minimumBatches > 1) {
-        const confirmation = await Swal.fire({
-          title: 'Claim all PEARLS?',
-          text: `Claim rewards from ${tokenIds.length} NFTs in at least ${minimumBatches} transactions. Approve each transaction in your wallet; confirmed batches stay claimed if you stop.`,
-          icon: 'info', showCancelButton: true, confirmButtonText: 'Start claims', cancelButtonText: 'Cancel',
-          confirmButtonColor: '#facc14',
+      const minimumBatches=Math.ceil(tokenIds.length/MAX_CLAIM_BATCH)
+      if(minimumBatches>1) {
+        const confirmation=await Swal.fire({
+          title:'Claim all PEARLS?',
+          text:`Claim rewards from ${tokenIds.length} NFTs in at least ${minimumBatches} transactions. Approve each transaction in your wallet; confirmed batches stay claimed if you stop.`,
+          icon:'info',showCancelButton:true,confirmButtonText:'Start claims',cancelButtonText:'Cancel',
+          confirmButtonColor:'#facc14',
         })
-        if (!confirmation.isConfirmed) {
-          setClaimProgress({ address: walletAddress, message: 'Claim cancelled. No transaction was requested.' })
+        if(!confirmation.isConfirmed) {
+          showProgress(walletAddress,'Claim cancelled. No transaction was requested.')
           return
         }
+        if(!isWalletCurrent(walletAddress))return
       }
-      result = await runClaimBatches(tokenIds, {
-        getContract: async () => {
-          if (!mounted.current) throw Error('Claim page was closed')
-          const signer = await activeSigner(walletAddress)
-          if (!mounted.current) throw Error('Claim page was closed')
-          return new ethers.Contract(contractAdds.stakingPearls, pearlabi, signer)
+      result=await runClaimBatches(tokenIds,{
+        getContract:()=>stakingSetup(walletAddress),
+        onProgress:({total,completed,transactions,batch,phase,hash})=>{
+          const stage=phase==='estimating'?'Preparing a safe batch.':
+            phase==='approval'?`Approve transaction ${transactions+1} in your wallet (${batch} NFTs).`:
+            phase==='confirming'?`Waiting for transaction ${transactions+1} to confirm.`:'Batch confirmed.'
+          showProgress(walletAddress,`${completed} of ${total} NFTs processed. ${stage}`,hash)
         },
-        onProgress: ({ total, completed, transactions, batch, phase, hash }) => {
-          const stage = phase === 'estimating' ? 'Preparing a safe batch…' :
-            phase === 'approval' ? `Approve transaction ${transactions + 1} in your wallet (${batch} NFTs).` :
-            phase === 'confirming' ? `Waiting for transaction ${transactions + 1} to confirm…` : 'Batch confirmed.'
-          setClaimProgress({ address: walletAddress, message: `${completed} of ${total} NFTs processed. ${stage}`, hash })
-        },
-        onSubmit: remember,
-        onSettled: forget,
-        onConfirmed: queueAnnouncement,
+        onSubmit:(hash,nonce)=>rememberStakingPending(walletAddress,hash,nonce),
+        onSettled:hash=>forgetStakingPending(walletAddress,hash),
+        onConfirmed:queueAnnouncement,
       })
-      if (result.status === 'complete') {
-        setClaimProgress({ address: walletAddress, message: `Claimed rewards from ${result.completed} NFTs in ${result.transactions} confirmed transaction${result.transactions === 1 ? '' : 's'}!` })
+      if(result.status==='complete') {
+        showProgress(walletAddress,`Claimed rewards from ${result.completed} NFTs in ${result.transactions} confirmed transaction${result.transactions===1?'':'s'}!`)
       } else {
-        pendingHash = result.pendingHash
+        pendingHash=result.pendingHash
         throw result.error
       }
-    } catch (error) {
-      setClaimProgress({
-        address: walletAddress,
-        message: `${result ? `${result.completed} of ${result.total} NFTs confirmed. ` : ''}${claimErrorMessage(error)} ${pendingHash ? 'Check the pending transaction before retrying.' : 'Confirmed batches are saved; retry Claim All for the remaining rewards.'}`,
-        hash: pendingHash,
-      })
+    } catch(error) {
+      pendingHash=pendingHash||error.pendingHash
+      showProgress(walletAddress,`${result?`${result.completed} of ${result.total} NFTs confirmed. `:''}${claimErrorMessage(error)} ${pendingHash?'Check the pending transaction before retrying.':'Confirmed batches are saved; retry Claim All for the remaining rewards.'}`,pendingHash)
     } finally {
-      claimLock.current = false
-      setClaimBusy(false)
-      setResult(null)
-      setRetry(n => n + 1)
+      finishAction(walletAddress,release)
     }
   }
 
   async function softStake(tokenId) {
-    setLoader(true);
-    try {
-      const contract = await stakingSetup();
-      const res = await contract?.softStake(tokenId);
-      const receipt = await res.wait();
-      if(receipt.status===1)queueAnnouncement(receipt.transactionHash||res.hash);
-      Swal.fire({
-        title: 'Staked!',
-        text: 'NFT was Staked!',
-        icon: 'success',
-        imageAlt: "Pearls!",
-        confirmButtonText: 'LFG!',
-        confirmButtonColor: "#facc14",
-        customClass: {
-          container: "border-8 border-black",
-          popup: "bg-white rounded-2xl border-8 border-black",
-          image: "-mb-5",
-          confirmButton: "w-40 text-black"
-        }
-      }).then((res)=>{window.location.reload()});
-    }
-    catch (err) {
-    setLoader(false);
-      console.log(err);
-    }
-    setLoader(false);
+    return singleStakingAction('softStake',tokenId)
   }
 
   async function softStakeAll() {
-    setLoader(true);
-    try {
-      const contract = await stakingSetup();
-      const tokenIds = []
-      displayNFT.map((item) => {
-        const tokenId = item.tokenId;
-        tokenIds.push(tokenId);
-      })
-      const res = await contract?.softStakeAll(tokenIds);
-      const receipt = await res.wait();
-      if(receipt.status===1)queueAnnouncement(receipt.transactionHash||res.hash);
-      Swal.fire({
-        title: 'Staked!',
-        text: 'NFTs were Staked',
-        icon: 'success',
-        imageAlt: "Taco!",
-        confirmButtonText: 'LFG!',
-        confirmButtonColor: "#facc14",
-        customClass: {
-          container: "border-8 border-black",
-          popup: "bg-white rounded-2xl border-8 border-black",
-          image: "-mb-5",
-          confirmButton: "w-40 text-black"
-        }
-      }).then((res)=>{window.location.reload()});
-    }
-    catch (err) {
-    setLoader(false);
-      console.log(err);
-    }
-    setLoader(false);
+    return singleStakingAction('softStakeAll')
   }
-  
+
+
   return (
     <div className='min-h-screen w-full pb-12 bg-pearl-gray text-center'>
 
@@ -264,7 +235,7 @@ const Staking = () => {
             
             <div className="flex justify-center items-center mt-6 bg-white/10 rounded-xl w-fit mx-auto">
               {!current && <p>Loading Pearls...</p>}
-              {current?.error && <button onClick={() => { setResult(null); setRetry(n => n + 1) }}>Could not load Pearls. Try again</button>}
+              {current?.error && <button onClick={refreshRewards}>Could not load Pearls. Try again</button>}
               {current?.items && !displayNFT.some(item => item.stakeType === (unstakedList ? 0 : 1)) && <p>No Pearls in this tab.</p>}
               { unstakedList && displayNFT.some(item => item.stakeType === 0) && <button onClick={softStakeAll} disabled={claimBusy || loader} className="bg-pearl-red border-2 border-black border-x-4 transition-all duration-300 ease-in-out hover:-translate-y-2 transform w-64 hover:brightness-125 text-white p-2 rounded-md m-2">Stake All</button>}
               { !unstakedList && displayNFT.some(item => item.stakeType === 1) && <button onClick={claimAll} disabled={claimBusy || loader} className="bg-pearl-red border-2 border-black border-x-4 transition-all duration-300 ease-in-out hover:-translate-y-2 transform w-64 hover:brightness-125 text-white p-2 rounded-md m-2 disabled:opacity-60 disabled:cursor-not-allowed">{claimBusy ? "Claiming…" : "Claim All"}</button>}

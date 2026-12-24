@@ -169,8 +169,11 @@ test("centered staking banner and earnings/owned/tabs source order preserve sele
  assert.ok(s.indexOf("Stake your Pearls NFTs to get 10 $PEARLS daily!")<s.indexOf("You Own:"))
  assert.ok(s.indexOf("You Own:")<s.indexOf("Not Staked</button>"))
  assert.ok(s.includes("aria-pressed={unstakedList}"));assert.ok(s.includes("aria-pressed={!unstakedList}"))
- assert.equal((s.match(/queueAnnouncement\(receipt\.transactionHash\|\|res\.hash\)/g)||[]).length,3)
- assert.match(s,/onConfirmed: queueAnnouncement/)
+ assert.match(s,/settleStakingTransaction\(walletAddress,transaction,queueAnnouncement\)/)
+ assert.match(s,/singleStakingAction\('claim',tokenId\)/)
+ assert.match(s,/singleStakingAction\('softStake',tokenId\)/)
+ assert.match(s,/singleStakingAction\('softStakeAll'\)/)
+ assert.match(s,/onConfirmed:\s*queueAnnouncement/)
 })
 
 test("actual empty and non-transitioning stake ignored; one 90-NFT mock uses 2 aggregate reads",async()=>{

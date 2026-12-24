@@ -47,8 +47,10 @@ test('ethers v5 recognizes actual type4 receipt and response hash; app queues re
  assert.equal(t.type,4);assert.equal(t.hash,hash);assert.equal(r.transactionHash,hash);assert.equal(r.status,1)
  const source=fs.readFileSync(new URL('../components/Staking.jsx',import.meta.url),'utf8')
  const helper=fs.readFileSync(new URL('../utils/claimBatches.mjs',import.meta.url),'utf8')
- assert.match(source,/queueAnnouncement\(receipt\.transactionHash\|\|res\.hash\)/)
- assert.match(source,/onConfirmed: queueAnnouncement/)
+ assert.match(source,/settleStakingTransaction\(walletAddress,transaction,queueAnnouncement\)/)
+ const session=fs.readFileSync(new URL("../utils/stakingSession.mjs",import.meta.url),"utf8")
+ assert.match(session,/onConfirmed\(receipt\.transactionHash\|\|hash\)/)
+ assert.match(source,/onConfirmed:\s*queueAnnouncement/)
  assert.match(helper,/onConfirmed\(receipt\.transactionHash \|\| pendingHash\)/)
 })
 test('unsupported envelopes fail closed before any trace',async()=>{

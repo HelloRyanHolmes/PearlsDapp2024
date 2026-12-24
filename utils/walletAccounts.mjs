@@ -18,7 +18,7 @@ export async function readAccounts(provider, requestAccess = false) {
 
 // Preserve an explicit choice among authorized accounts while the wallet's
 // primary address is unchanged. Never take an address from a URL or storage.
-export function reconcile(config, connector, before, accounts, choice, requested) {
+export function reconcile(config, connector, before, accounts, choice, requested, provider) {
   if (config.connector !== connector || config.status !== "connected" ||
       !equal(config.data?.account,before)) return null
   const primary = accounts[0]
@@ -27,13 +27,14 @@ export function reconcile(config, connector, before, accounts, choice, requested
     config.clearState()
     return null
   }
-  const preserve = choice?.connector === connector && equal(primary,choice.primary) &&
-    equal(before,choice.address) && accounts.some(a=>equal(a,before))
-  const address = accounts.find(a=>equal(a,requested)) || (preserve ? before : primary)
+  // A repeated accountsChanged can make wagmi briefly report the unchanged primary.
+  const preserve = choice?.connector === connector && choice.provider===provider && equal(primary,choice.primary) &&
+    (equal(before,choice.address)||equal(before,primary)) && accounts.some(a=>equal(a,choice.address))
+  const address = accounts.find(a=>equal(a,requested)) || (preserve ? accounts.find(a=>equal(a,choice.address)) : primary)
   if (!equal(address,before)) {
     config.setState(state=>({...state,data:{...state.data,account:address}}))
   }
-  return {address,primary,connector}
+  return {address,primary,connector,provider}
 }
 
 export function switchError(error) {
