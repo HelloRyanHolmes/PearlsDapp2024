@@ -70,7 +70,7 @@ export default function Navbar() {
             <NavButton upImage={stakeBtnUp} downImage={stakeBtnDown} selected={params == "/stake" ? true : false} link={"/stake"} />
             <NavButton upImage={raffleBtnUp} downImage={raffleBtnDown} selected={params == "/raffle" ? true : false} link={"/raffle"} />
             <AboutNavButton selected={params === "/pearls"} />
-            <a href="/build-a-pearl" target="_blank" rel="noopener noreferrer" aria-label="Build a Pearl" className="group w-20 min-[890px]:w-12">
+            <a href="/build-a-pearl" aria-current={params === "/build-a-pearl" ? "page" : undefined} aria-label="Build a Pearl" className="group w-20 min-[890px]:w-12">
                 <Image src={buildUp} alt="" className="group-hover:hidden" />
                 <Image src={buildDown} alt="" className="hidden group-hover:block" />
             </a>
@@ -82,14 +82,14 @@ export default function Navbar() {
             <button type="button" aria-expanded={openNav} aria-label={openNav ? "Close menu" : "Open menu"}
                 onClick={() => setOpenNav(value => !value)}
                 className="min-[890px]:hidden shrink-0 w-11 h-11 bg-pearl-red border-2 border-black text-white rounded-lg text-2xl">
-                {openNav ? "×" : "☰"}
+                {openNav ? "├ù" : "Γÿ░"}
             </button>
             <div className="w-fit max-[890px]:hidden flex flex-row items-center justify-center gap-5 max-[1060px]:gap-2 max-lg:gap-1">
                 <NavButton upImage={mintBtnUp} downImage={mintBtnDown} selected={params == "/" ? true : false} link={"/"} />
                 <NavButton upImage={stakeBtnUp} downImage={stakeBtnDown} selected={params == "/stake" ? true : false} link={"/stake"} />
                 <NavButton upImage={raffleBtnUp} downImage={raffleBtnDown} selected={params == "/raffle" ? true : false} link={"/raffle"} />
             <AboutNavButton selected={params === "/pearls"} />
-            <a href="/build-a-pearl" target="_blank" rel="noopener noreferrer" aria-label="Build a Pearl" className="group w-20 min-[890px]:w-12">
+            <a href="/build-a-pearl" aria-current={params === "/build-a-pearl" ? "page" : undefined} aria-label="Build a Pearl" className="group w-20 min-[890px]:w-12">
                 <Image src={buildUp} alt="" className="group-hover:hidden" />
                 <Image src={buildDown} alt="" className="hidden group-hover:block" />
             </a>

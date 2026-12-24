@@ -2,16 +2,14 @@
 const nextConfig = {
     async redirects() {
         const oldPearlsHost = [{ type: 'host', value: 'pearls[.]tacotribe[.]shop' }];
+        const oldBuilderHost = [{ type: 'host', value: 'build-a-pearl[.]tacotribe[.]shop' }];
         return [
-            { source: '/generator/:path*', has: oldPearlsHost, destination: 'https://oysterbar.tacotribe.shop/pearls/overlays', permanent: false },
-            { source: '/:path*', has: oldPearlsHost, destination: 'https://oysterbar.tacotribe.shop/pearls', permanent: false }
+            { source: '/generator/:path*', has: oldPearlsHost, destination: 'https://oysterbar.tacotribe.shop/build-a-pearl', permanent: false },
+            { source: '/pearls/overlays/:path*', has: oldPearlsHost, destination: 'https://oysterbar.tacotribe.shop/build-a-pearl', permanent: false },
+            { source: '/:path*', has: oldPearlsHost, destination: 'https://oysterbar.tacotribe.shop/pearls', permanent: false },
+            { source: '/:path*', has: oldBuilderHost, destination: 'https://oysterbar.tacotribe.shop/build-a-pearl', permanent: false },
+            { source: '/pearls/overlays/:path*', destination: '/build-a-pearl', permanent: false }
         ];
-    },
-    async rewrites() {
-        return { beforeFiles: [
-            { source: '/', has: [{ type: 'host', value: 'build-a-pearl[.]tacotribe[.]shop' }], destination: '/build-a-pearl.html' },
-            { source: '/build-a-pearl', destination: '/build-a-pearl.html' }
-        ] }
     },
     images: {
         unoptimized: true,

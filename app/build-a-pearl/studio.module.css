@@ -1,0 +1,43 @@
+.page{--paper:#fff9ed;--ink:#241b20;--box:#ffeded;--accent:#ffd6dd;--border:#241b20;min-height:100vh;background:var(--paper);color:var(--ink);padding:105px max(16px,calc((100vw - 1150px)/2)) 40px;}
+.dark{--paper:#241b20;--ink:#fff4ed;--box:#372a31;--accent:#6b3b4c;--border:#d7a9b4;}
+.page button,.page select,.page input,.footer a{border:2px solid var(--border);border-radius:9px;background:var(--accent);color:var(--ink);min-height:44px;padding:7px 12px;}
+.page button:hover:not(:disabled),.page button:focus-visible,.footer a:hover{color:var(--paper);background:var(--ink);outline:2px solid #e87291;outline-offset:2px;}
+.page button:disabled{opacity:.55;cursor:not-allowed;}
+.title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+.title h1{font-size:clamp(28px,5vw,54px);line-height:1.08;}
+.title p{margin-top:8px;line-height:1.4;font-size:17px;}
+.title>button{flex:none;}
+.modes,.actions,.footer{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0;}
+.modes button[aria-pressed=true],.tiles button[aria-pressed=true],.primary{background:var(--ink)!important;color:var(--paper)!important;}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;}
+.preview,.controls,.overlays{background:var(--box);border:2px solid var(--border);border-radius:14px;padding:16px;min-width:0;}
+.preview canvas{display:block;width:100%;height:auto;aspect-ratio:1;background-color:#fff;background-image:conic-gradient(#e8e8e8 25%,white 0 50%,#e8e8e8 0 75%,white 0);background-size:20px 20px;border:1px solid var(--border);border-radius:8px;}
+.preview p{text-align:center;min-height:23px;font-size:15px;}
+.controls{display:grid;gap:11px;}
+.page h2{font-size:clamp(19px,3vw,27px);line-height:1.15;margin-bottom:10px;}
+.row{display:grid;grid-template-columns:minmax(70px,1fr) 44px minmax(0,1.4fr) 44px;gap:5px;align-items:center;}
+.row button{font:700 26px Arial;padding:0;}
+.row select{width:100%;min-width:0;padding:4px;background:var(--paper);}
+.lookup{display:grid;gap:12px;}
+.lookup>div{display:flex;flex-wrap:wrap;gap:8px;}
+.lookup input{min-width:100px;width:100%;flex:1;background:var(--paper);}
+.lookup input[type=file]{min-width:0;width:100%;font-size:14px;}
+.overlays{margin-top:18px;scroll-margin-top:110px;}
+.tiles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;}
+.tiles button{display:grid;align-items:center;gap:4px;min-width:0;padding:5px;font-size:13px;overflow-wrap:anywhere;text-align:center;}
+.tiles img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#edd5cd;border-radius:5px;}
+.footer{margin-top:20px;}
+@media(max-width:889px){.page{padding-top:120px;}.workspace{grid-template-columns:1fr;gap:12px;}.preview canvas{max-width:min(63vh,100%);margin:auto;}.tiles{grid-template-columns:repeat(5,minmax(0,1fr));}.title{align-items:flex-start;}}
+@media(max-width:480px){.preview,.controls,.overlays{padding:10px;}.title{flex-direction:column;gap:7px;}.title p{font-size:15px;}.modes button{font-size:14px;padding:6px;}.tiles{grid-template-columns:repeat(3,minmax(0,1fr));}.row{grid-template-columns:44px minmax(0,1fr) 44px;}.row label{grid-column:1/-1;}.actions button{font-size:14px;padding:6px;}.row select{font-size:16px;}}
+
+.categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+.categories button{display:grid;gap:2px;line-height:1.2;min-width:0;padding:8px 4px;text-align:center;}
+.categories button strong{font-size:15px;}
+.categories button small{font-size:12px;overflow-wrap:anywhere;}
+.categories button[aria-pressed=true],.traits button[aria-pressed=true]{background:var(--ink);color:var(--paper);outline:2px solid #e87291;outline-offset:1px;}
+.traits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:stretch;}
+.traits button{position:relative;display:grid;align-content:start;justify-items:center;gap:5px;min-width:0;padding:5px;font-size:13px;text-align:center;line-height:1.25;overflow-wrap:anywhere;}
+.traits button img,.traits .none{display:grid;place-items:center;width:100%;aspect-ratio:1;object-fit:contain;background:#ead9cf;border-radius:5px;}
+.traits .none{font:700 34px Arial;color:#241b20;}
+.controls h3{font-size:20px;}
+@media(max-width:480px){.categories{grid-template-columns:repeat(4,minmax(0,1fr));}.categories button strong{font-size:13px;}.categories button small{font-size:11px;}.traits{grid-template-columns:repeat(3,minmax(0,1fr));}.traits button{font-size:12px;}}

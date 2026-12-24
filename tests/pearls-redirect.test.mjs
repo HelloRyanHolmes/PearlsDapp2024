@@ -10,11 +10,11 @@ async function response(host,path){
     url:'https://'+host+path,headers:{host},nextConfig:config
   });
 }
-test('legacy exact host old generator paths temporarily redirect to new overlays',async()=>{
+test('legacy exact host old generator paths temporarily redirect to unified builder',async()=>{
   for(const path of ['/generator','/generator/old-section']){
     const res=await response('pearls.tacotribe.shop',path);
     assert.equal(res.status,307);
-    assert.equal(getRedirectUrl(res),'https://oysterbar.tacotribe.shop/pearls/overlays');
+    assert.equal(getRedirectUrl(res),'https://oysterbar.tacotribe.shop/build-a-pearl');
   }
 });
 test('preserve Next.js trailing-slash normalization before the reversible cross-host redirect',async()=>{
@@ -26,7 +26,7 @@ test('preserve Next.js trailing-slash normalization before the reversible cross-
     assert.equal(normalized.pathname,path.slice(0,-1));
     const second=await response(normalized.hostname,normalized.pathname);
     assert.equal(second.status,307);
-    assert.equal(getRedirectUrl(second),'https://oysterbar.tacotribe.shop/pearls'+(path.startsWith('/generator')?'/overlays':''));
+    assert.equal(getRedirectUrl(second),'https://oysterbar.tacotribe.shop'+(path.startsWith('/generator')?'/build-a-pearl':'/pearls'));
   }
 });
 test('legacy exact host root and old information paths temporarily redirect to new overview',async()=>{
@@ -38,17 +38,29 @@ test('legacy exact host root and old information paths temporarily redirect to n
 });
 test('canonical Oyster Bar and similarly named hosts do not redirect',async()=>{
   for(const host of ['oysterbar.tacotribe.shop','www.pearls.tacotribe.shop','pearls.tacotribe.shop.evil.example','dapps.tacotribe.shop']){
-    for(const path of ['/','/pearls','/pearls/overlays','/generator','/about','/stake','/raffle','/minimart']){
+    for(const path of ['/','/pearls','/generator','/about','/stake','/raffle','/minimart','/build-a-pearl']){
       const res=await response(host,path);
       assert.equal(getRedirectUrl(res),null);
     }
   }
 });
-test('original builder host and existing /build-a-pearl rewrite remain unchanged',async()=>{
-  const res=await response('build-a-pearl.tacotribe.shop','/');
-  assert.equal(getRedirectUrl(res),null);
-  assert.equal(getRewrittenUrl(res),'https://build-a-pearl.tacotribe.shop/build-a-pearl.html');
+test('old builder and overlay routes redirect temporarily, canonical unified route is not rewritten',async()=>{
+  for(const path of ['/','/about','/build-a-pearl.html']){
+    const res=await response('build-a-pearl.tacotribe.shop',path);
+    assert.equal(res.status,307);
+    assert.equal(getRedirectUrl(res),'https://oysterbar.tacotribe.shop/build-a-pearl');
+  }
+  for(const path of ['/pearls/overlays','/pearls/overlays/old']){
+    const res=await response('oysterbar.tacotribe.shop',path);
+    assert.equal(res.status,307);
+    assert.equal(getRedirectUrl(res),'https://oysterbar.tacotribe.shop/build-a-pearl');
+  }
+  const legacy=await response('pearls.tacotribe.shop','/pearls/overlays');
+  assert.equal(legacy.status,307);
+  assert.equal(getRedirectUrl(legacy),'https://oysterbar.tacotribe.shop/build-a-pearl');
   const canonical=await response('oysterbar.tacotribe.shop','/build-a-pearl');
   assert.equal(getRedirectUrl(canonical),null);
-  assert.equal(getRewrittenUrl(canonical),'https://oysterbar.tacotribe.shop/build-a-pearl.html');
+  assert.equal(getRewrittenUrl(canonical),null);
+  const backup=await response('oysterbar.tacotribe.shop','/build-a-pearl.html');
+  assert.equal(getRedirectUrl(backup),null);
 });
