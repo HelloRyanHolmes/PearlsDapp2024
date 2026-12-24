@@ -1,6 +1,7 @@
 "use client"
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import buildDown from "@/assets/images/build_down.png"
 import buildUp from "@/assets/images/build_up.png"
@@ -22,7 +23,7 @@ import raffleBtnDown from '../assets/images/raffle_down.png'
 
 import { polygonReads } from "../utils/polygonReads"
 //Button Layout
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import NavButton from './UI/Buttons/navButton'
 import { SiOpensea } from 'react-icons/si'
 import { FaBookOpen } from 'react-icons/fa'
@@ -35,16 +36,58 @@ function AboutNavButton({ selected }) {
   </a>
 }
 
+function MobileNavLink({ href, label, description, image, current, onNavigate }) {
+  return <Link href={href} prefetch={false} aria-current={current ? "page" : undefined}
+    onClick={onNavigate} className="pearl-mobile-nav-link">
+    <span className="pearl-mobile-nav-symbol" aria-hidden="true">
+      {image ? <Image src={image} alt="" width={42} height={42} /> : <FaBookOpen />}
+    </span>
+    <span className="pearl-mobile-nav-copy"><strong>{label}</strong><small>{description}</small></span>
+    <svg aria-hidden="true" className="pearl-mobile-nav-chevron" viewBox="0 0 16 16" fill="none"><path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+  </Link>
+}
+
+function MobileMenu({ open, current, onNavigate }) {
+  return <nav id="pearl-mobile-menu" aria-label="Site menu" hidden={!open} className="pearl-mobile-nav min-[890px]:hidden">
+    <div className="pearl-mobile-nav-heading">Oyster Bar</div>
+    <p className="pearl-mobile-nav-group">DApps</p>
+    <MobileNavLink href="/" label="Mint" description="Mint a Pearl" image={current === "/" ? mintBtnDown : mintBtnUp} current={current === "/"} onNavigate={onNavigate} />
+    <MobileNavLink href="/stake" label="Staking" description="Earn PEARLS" image={current === "/stake" ? stakeBtnDown : stakeBtnUp} current={current === "/stake"} onNavigate={onNavigate} />
+    <MobileNavLink href="/raffle" label="Raffles" description="Enter NFT raffles" image={current === "/raffle" ? raffleBtnDown : raffleBtnUp} current={current === "/raffle"} onNavigate={onNavigate} />
+    <p className="pearl-mobile-nav-group">Explore</p>
+    <MobileNavLink href="/pearls" label="About Pearls" description="Discover the collection" current={current === "/pearls"} onNavigate={onNavigate} />
+    <MobileNavLink href="/build-a-pearl" label="Build a Pearl" description="Create art and overlays" image={current === "/build-a-pearl" ? buildDown : buildUp} current={current === "/build-a-pearl"} onNavigate={onNavigate} />
+  </nav>
+}
+
 export default function Navbar() {
 
     const params = usePathname();
 
     const [openNav, setOpenNav] = useState(false);
+    const menuToggle = useRef(null)
 
     const [balance, setBalance] = useState(null)
     const { address, isConnected } = useAccount()
 
     useEffect(() => setOpenNav(false), [params])
+    useEffect(() => {
+        const desktop = window.matchMedia("(min-width: 890px)")
+        const hideDesktopMenu = () => { if (desktop.matches) setOpenNav(false) }
+        desktop.addEventListener("change", hideDesktopMenu)
+        return () => desktop.removeEventListener("change", hideDesktopMenu)
+    }, [])
+    useEffect(() => {
+        if (!openNav) return
+        const escape = event => {
+            if (event.key === "Escape") {
+                setOpenNav(false)
+                menuToggle.current?.focus()
+            }
+        }
+        document.addEventListener("keydown", escape)
+        return () => document.removeEventListener("keydown", escape)
+    }, [openNav])
     useEffect(() => {
         if (!address || !isConnected) return
         let cancelled = false
@@ -65,26 +108,20 @@ export default function Navbar() {
     }, [address, isConnected])
 
     return (<>
-        {openNav && <nav aria-label='Site menu' onClick={() => setOpenNav(false)} className='fixed inset-0 z-50 bg-[#FFD6DD] flex flex-wrap gap-6 items-center justify-center overflow-y-auto pt-20'>
-            <NavButton upImage={mintBtnUp} downImage={mintBtnDown} selected={params == "/" ? true : false} link={"/"} />
-            <NavButton upImage={stakeBtnUp} downImage={stakeBtnDown} selected={params == "/stake" ? true : false} link={"/stake"} />
-            <NavButton upImage={raffleBtnUp} downImage={raffleBtnDown} selected={params == "/raffle" ? true : false} link={"/raffle"} />
-            <AboutNavButton selected={params === "/pearls"} />
-            <a href="/build-a-pearl" aria-current={params === "/build-a-pearl" ? "page" : undefined} aria-label="Build a Pearl" className="group w-20 min-[890px]:w-12">
-                <Image src={buildUp} alt="" className="group-hover:hidden" />
-                <Image src={buildDown} alt="" className="hidden group-hover:block" />
-            </a>
-        </nav>}
+        {openNav && <div aria-hidden="true" onClick={() => {setOpenNav(false); menuToggle.current?.focus()}} className="pearl-mobile-nav-backdrop min-[890px]:hidden" />}
 
         <div suppressHydrationWarning={true} className="pearl-header w-full flex items-center justify-between px-10 max-lg:px-2 fixed z-50 top-0 left-0 py-4">
 
 
-            <button type="button" aria-expanded={openNav} aria-label={openNav ? "Close menu" : "Open menu"}
-                onClick={() => setOpenNav(value => !value)}
-                className="min-[890px]:hidden shrink-0 w-11 h-11 bg-pearl-red border-2 border-black text-white rounded-lg text-2xl">
-                {openNav ? "├ù" : "Γÿ░"}
+            <button ref={menuToggle} type="button" aria-controls="pearl-mobile-menu" aria-expanded={openNav} aria-label={openNav ? "Close menu" : "Open menu"}
+                onClick={() => setOpenNav(value => !value)} className="pearl-mobile-menu-toggle min-[890px]:hidden">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                  {openNav ? <path d="M5 5l14 14M19 5 5 19" /> : <path d="M3 5h18M3 12h18M3 19h18" />}
+                </svg>
+                <span>{openNav ? "Close" : "Menu"}</span>
             </button>
-            <div className="w-fit max-[890px]:hidden flex flex-row items-center justify-center gap-5 max-[1060px]:gap-2 max-lg:gap-1">
+            <MobileMenu open={openNav} current={params} onNavigate={() => setOpenNav(false)} />
+            <div className="w-fit hidden min-[890px]:flex flex-row items-center justify-center gap-5 max-[1060px]:gap-2 max-lg:gap-1">
                 <NavButton upImage={mintBtnUp} downImage={mintBtnDown} selected={params == "/" ? true : false} link={"/"} />
                 <NavButton upImage={stakeBtnUp} downImage={stakeBtnDown} selected={params == "/stake" ? true : false} link={"/stake"} />
                 <NavButton upImage={raffleBtnUp} downImage={raffleBtnDown} selected={params == "/raffle" ? true : false} link={"/raffle"} />
@@ -110,4 +147,3 @@ export default function Navbar() {
     </>
     )
 }
-
