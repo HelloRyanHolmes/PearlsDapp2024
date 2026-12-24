@@ -25,7 +25,15 @@ import { polygonReads } from "../utils/polygonReads"
 import { useEffect, useState } from 'react'
 import NavButton from './UI/Buttons/navButton'
 import { SiOpensea } from 'react-icons/si'
+import { FaBookOpen } from 'react-icons/fa'
 import { WalletConnectButton } from "./UI/Buttons/walletConnectButton"
+
+function AboutNavButton({ selected }) {
+  return <a href="/pearls" aria-label="About Pearls" title="About Pearls" aria-current={selected ? "page" : undefined}
+    className={`w-20 h-20 min-[890px]:w-12 min-[890px]:h-12 shrink-0 flex items-center justify-center rounded-[10px] text-black outline-none focus-visible:ring-2 focus-visible:ring-black bg-[#f5b6ce] shadow-[inset_0_-4px_0_#cc779e,2px_2px_0_#a89da3] active:translate-y-1 hover:bg-[#eca2bf] ${selected ? 'translate-y-0.5 bg-[#eca2bf]' : ''}`}>
+    <FaBookOpen className="w-[52%] h-[52%]" aria-hidden="true" />
+  </a>
+}
 
 export default function Navbar() {
 
@@ -61,10 +69,7 @@ export default function Navbar() {
             <NavButton upImage={mintBtnUp} downImage={mintBtnDown} selected={params == "/" ? true : false} link={"/"} />
             <NavButton upImage={stakeBtnUp} downImage={stakeBtnDown} selected={params == "/stake" ? true : false} link={"/stake"} />
             <NavButton upImage={raffleBtnUp} downImage={raffleBtnDown} selected={params == "/raffle" ? true : false} link={"/raffle"} />
-            <a href="/pearls" aria-current={params === "/pearls" ? "page" : undefined}
-                className="min-h-11 flex items-center justify-center shrink-0 rounded-lg border-2 border-black px-2 text-sm bg-[#FFD6DD] text-black hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-black">
-                About
-            </a>
+            <AboutNavButton selected={params === "/pearls"} />
             <a href="/build-a-pearl" target="_blank" rel="noopener noreferrer" aria-label="Build a Pearl" className="group w-20 min-[890px]:w-12">
                 <Image src={buildUp} alt="" className="group-hover:hidden" />
                 <Image src={buildDown} alt="" className="hidden group-hover:block" />
@@ -83,10 +88,7 @@ export default function Navbar() {
                 <NavButton upImage={mintBtnUp} downImage={mintBtnDown} selected={params == "/" ? true : false} link={"/"} />
                 <NavButton upImage={stakeBtnUp} downImage={stakeBtnDown} selected={params == "/stake" ? true : false} link={"/stake"} />
                 <NavButton upImage={raffleBtnUp} downImage={raffleBtnDown} selected={params == "/raffle" ? true : false} link={"/raffle"} />
-            <a href="/pearls" aria-current={params === "/pearls" ? "page" : undefined}
-                className="min-h-11 flex items-center justify-center shrink-0 rounded-lg border-2 border-black px-2 text-sm bg-[#FFD6DD] text-black hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-black">
-                About
-            </a>
+            <AboutNavButton selected={params === "/pearls"} />
             <a href="/build-a-pearl" target="_blank" rel="noopener noreferrer" aria-label="Build a Pearl" className="group w-20 min-[890px]:w-12">
                 <Image src={buildUp} alt="" className="group-hover:hidden" />
                 <Image src={buildDown} alt="" className="hidden group-hover:block" />

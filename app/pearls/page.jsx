@@ -8,7 +8,7 @@ export const metadata = {
 const roles = [
   ['General', '7dffc4400d6f-500.webp'],
   ['Captains', 'f3625e6a5263-500.webp'],
-  ['Caporals', '1bcef2ddb99b-500.webp'],
+  ['Corporals', '1bcef2ddb99b-500.webp'],
   ['Soldiers', '21548b09bf72-500.webp'],
   ['OG', 'e903b203c931-500.webp'],
   ['Team Member', 'd9219ee6c6e1-500.webp'],
@@ -34,9 +34,9 @@ export default function PearlsInfoPage() {
           <a href="/stake">Stake</a>
           <a href="/raffle">Raffles</a>
           <a href="/build-a-pearl">Build a Pearl</a>
-          <a href="/pearls/overlays">Overlays</a>
+
           <External href="https://opensea.io/collection/pearlsnfts">OpenSea</External>
-          <External href="https://rarible.com/collection/polygon/0x76840d45545c525be93576864288a7e2800144c7">Rarible</External>
+
         </nav>
       </header>
       <section id="about" className={styles.section}>
@@ -59,8 +59,8 @@ export default function PearlsInfoPage() {
           <article><h3>Mint</h3><p>Visit the mint page to explore the Pearls collection.</p><a href="/">Mint a Pearl</a></article>
           <article><h3>Stake</h3><p>Connect your wallet to view your Pearls and staking options.</p><a href="/stake">Open Staking</a></article>
           <article><h3>Raffles</h3><p>See the current NFT raffles in the Oyster Bar.</p><a href="/raffle">View Raffles</a></article>
-          <article><h3>Build a Pearl</h3><p>Try the existing builder and combine character traits to create your own Pearl artwork.</p><a href="/build-a-pearl">Open Builder</a></article>
-          <article><h3>Overlays</h3><p>Add original GM, GN and LFG artwork to an NFT or uploaded image.</p><a href="/pearls/overlays">Open Overlays</a></article>
+          <article><h3>Build a Pearl</h3><p>Build your own Pearl, choose an NFT or upload an image, then add an original overlay.</p><a href="/build-a-pearl">Open Builder</a></article>
+
         </div>
       </section>
       <section id="community" className={styles.section}>
@@ -70,10 +70,6 @@ export default function PearlsInfoPage() {
         )}</div>
       </section>
       <footer className={styles.footer}>
-        <picture>
-          <source media="(max-width: 768px)" srcSet={img('c4f030e9bcad-768.webp')} />
-          <img src={img('c4f030e9bcad-2000.webp')} alt="Pearls artwork" loading="lazy" />
-        </picture>
         <div className={styles.nav}>
           <External href="https://pearls.gitbook.io/pearls/">Whitepaper</External>
           <External href="https://opensea.io/collection/pearlsnfts">OpenSea</External>
