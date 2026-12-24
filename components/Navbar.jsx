@@ -24,6 +24,7 @@ import { polygonReads } from "../utils/polygonReads"
 //Button Layout
 import { useEffect, useState } from 'react'
 import NavButton from './UI/Buttons/navButton'
+import { SiOpensea } from 'react-icons/si'
 import { WalletConnectButton } from "./UI/Buttons/walletConnectButton"
 
 export default function Navbar() {
@@ -85,6 +86,11 @@ export default function Navbar() {
             </div>
             
             <div suppressHydrationWarning={true} className='pearl-wallet flex flex-row gap-2'>
+              <a href="https://opensea.io/collection/pearlsnfts" target="_blank" rel="noopener noreferrer"
+                aria-label="Pearls on OpenSea" title="View Pearls on OpenSea"
+                className="flex shrink-0 w-9 h-11 items-center justify-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-black hover:opacity-80 min-[890px]:w-11">
+                <SiOpensea aria-hidden="true" className="text-[#2081e2] bg-white rounded-full text-[28px] min-[890px]:text-[32px]" />
+              </a>
               <WalletConnectButton />
               {isConnected && <div className="bg-pearl-red px-4 py-2.5 rounded-lg border-2 border-black text-white">
                 {balance?.address === address ? balance.amount : "..."} $PEARLS
