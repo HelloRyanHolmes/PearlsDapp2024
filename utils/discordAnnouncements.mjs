@@ -1,4 +1,5 @@
 import { ethers } from "ethers"
+import { DELEGATION_MANAGER, DELEGATE_IMPLEMENTATION, DELEGATION_TRACE_OPTIONS, isDelegationEnvelope, delegatedClaimInput } from "./delegatedClaims.mjs"
 
 export const ORIGIN="https://oysterbar.tacotribe.shop"
 export const PEARLS="0x58243b7c159d91Ef674CAEA7B98a483AA323aA8F"
@@ -66,6 +67,28 @@ export async function verifyAnnouncement(hash,rpc,claimActivation=0,ticketActiva
     if(!claimsEnabled||block<claimActivation)return done("ignored")
     return verifyClaim({hash,rpc,tx,receipt,block,head,depth})
   }
+  // Prove supported MetaMask delegated claims from canonical EIP-7702 call
+  // traces and mint logs, not arbitrary wrapper calldata or client hints.
+  if(same(tx.to,DELEGATION_MANAGER)){
+    if(!claimsEnabled||block<claimActivation||!isDelegationEnvelope(tx,receipt))return done("ignored")
+    if(head-block+1<depth)return done("pending")
+    const mintLogs=(receipt.logs||[]).filter(log=>same(log.address,PEARLS)&&same(log.topics?.[0],transferTopic))
+    if(!mintLogs.length||mintLogs.length>2048)return done("ignored")
+    const canonical=await rpc("eth_getBlockByNumber",[tag(block),false])
+    if(!canonical||!same(canonical.hash,receipt.blockHash))return done("pending")
+    const persisted=same(tx.type,"0x2")
+    const [trace,managerCode,accountCode,implementationCode,priorCode]=await Promise.all([
+      rpc("debug_traceTransaction",[hash,DELEGATION_TRACE_OPTIONS]),
+      rpc("eth_getCode",[DELEGATION_MANAGER,tag(block)]),
+      rpc("eth_getCode",[tx.from,tag(block)]),
+      rpc("eth_getCode",[DELEGATE_IMPLEMENTATION,tag(block)]),
+      persisted?rpc("eth_getCode",[tx.from,tag(block-1)]):null
+    ])
+    if(!trace||!Array.isArray(trace.logs)||managerCode==null||accountCode==null||implementationCode==null||(persisted&&priorCode==null))return done("pending")
+    const verifiedClaimInput=delegatedClaimInput(tx,receipt,trace,managerCode,accountCode,implementationCode,priorCode)
+    if(!verifiedClaimInput)return done("ignored")
+    return verifyClaim({hash,rpc,tx,receipt,block,head,depth,verifiedClaimInput})
+  }
   if(!same(tx.to,RAFFLE))return done("ignored")
   const data=tx.input||tx.data
   const method=typeof data==="string"&&["enterPearlRaffle","setRaffleItem","declareWinner"].find(m=>data.toLowerCase().startsWith(iface.getSighash(m)))
@@ -107,8 +130,8 @@ function validLog(log,receipt){
 // Only explicit claim methods at the pinned staking contract may announce.
 // Each NFT claim produces a genuine PEARLS ERC20 mint from zero to the tx sender.
 // Sum distinct receipt logs with integer arithmetic; never trust the UI estimate.
-async function verifyClaim({hash,rpc,tx,receipt,block,head,depth}){
-  const data=tx.input||tx.data
+async function verifyClaim({hash,rpc,tx,receipt,block,head,depth,verifiedClaimInput}){
+  const data=verifiedClaimInput||(tx.input||tx.data)
   const method=typeof data==="string"&&["claim","claimAll"].find(m=>data.toLowerCase().startsWith(iface.getSighash(m)))
   if(!method||data.length>131200||!ethers.utils.isAddress(tx.from)||same(tx.from,ethers.constants.AddressZero))return done("ignored")
   let ids
@@ -144,7 +167,7 @@ async function verifyClaim({hash,rpc,tx,receipt,block,head,depth}){
   return {status:"verified",listing:{kind:"claim",hash:hash.toLowerCase(),
     contract:STAKING.toLowerCase(),block,blockHash:receipt.blockHash.toLowerCase(),
     collection,recipient,amount:sum.toString(),count:ids.length,
-    ...(ids.length===1?{id:ids[0]}:{representativeId:ids[0]}),name:labels[collection]||"NFT"}}
+    ...(ids.length===1?{id:ids[0]}:{representativeId:ids[0],artIds:ids.slice(0,3)}),name:labels[collection]||"NFT"}}
 }
 
 // Report a verified stake transaction, NOT first-ever historical participation.
@@ -198,7 +221,7 @@ async function verifyStake({hash,rpc,tx,receipt,block,head,depth}){
   if(!check||!same(check.hash,receipt.blockHash))return done("pending")
   return {status:"verified",listing:{kind:"stake",hash:hash.toLowerCase(),contract:STAKING.toLowerCase(),
     block,blockHash:receipt.blockHash.toLowerCase(),collection:PEARL_NFT.toLowerCase(),
-    name:"Pearls",recipient,count:stakedIds.length,...(stakedIds.length===1?{id:stakedIds[0]}:{representativeId:stakedIds[0]})}}
+    name:"Pearls",recipient,count:stakedIds.length,...(stakedIds.length===1?{id:stakedIds[0]}:{representativeId:stakedIds[0],artIds:stakedIds.slice(0,3)})}}
 }
 function stakeEmbed(l){
   const one=l.count===1,wallet=l.recipient.slice(0,6)+"..."+l.recipient.slice(-4)
@@ -461,7 +484,7 @@ export async function dispatchListing(listing,store,send,now=Date.now()) {
   return done(next.status==="queued"?"pending":next.status)
 }
 
-export async function sendDiscord(url,payload,fetcher=fetch) {
+export async function sendDiscord(url,payload,fetcher=fetch,attachment) {
   let endpoint
   try{
     endpoint=new URL(url)
@@ -469,8 +492,15 @@ export async function sendDiscord(url,payload,fetcher=fetch) {
        endpoint.search || endpoint.hash || endpoint.username || endpoint.password) return {status:"failed"}
     endpoint.searchParams.set("wait","true")
   }catch{return {status:"failed"}}
-  const response=await fetcher(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),
-    redirect:"error",signal:AbortSignal.timeout(6000)})
+  let options={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),
+    redirect:"error",signal:AbortSignal.timeout(6000)}
+  if(attachment) {
+    const body=new FormData()
+    body.append("payload_json",JSON.stringify(payload))
+    body.append("files[0]",new Blob([new Uint8Array(attachment.bytes)],{type:"image/png"}),attachment.filename)
+    options={method:"POST",body,redirect:"error",signal:AbortSignal.timeout(6000)}
+  }
+  const response=await fetcher(endpoint,options)
   if (response.status===429) {
     let seconds=Number(response.headers?.get("retry-after"))
     try{seconds=Number((await response.json()).retry_after)||seconds}catch{}

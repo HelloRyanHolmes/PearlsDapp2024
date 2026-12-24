@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    outputFileTracingIncludes: { "/api/announcements": ["./assets/images/discord-pearls-fallback.png"] },
     async redirects() {
         const oldPearlsHost = [{ type: 'host', value: 'pearls[.]tacotribe[.]shop' }];
         const oldBuilderHost = [{ type: 'host', value: 'build-a-pearl[.]tacotribe[.]shop' }];

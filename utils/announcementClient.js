@@ -4,7 +4,7 @@ let active=false
 const read=()=>{
   try{
     const values=JSON.parse(localStorage.getItem(KEY)||"[]")
-    return Array.isArray(values)?values.filter(v=>/^0x[a-f0-9]{64}$/i.test(v.hash)&&Date.now()-v.at<86400000).slice(-20):[]
+    return Array.isArray(values)?values.filter(v=>/^0x[a-f0-9]{64}$/i.test(v.hash)&&Date.now()-v.at<86400000).slice(-512):[]
   }catch{return []}
 }
 function save(items){try{localStorage.setItem(KEY,JSON.stringify(items))}catch{}}
@@ -20,7 +20,7 @@ async function hint(hash){
 }
 export function queueAnnouncement(hash){
   if(!/^0x[a-f0-9]{64}$/i.test(hash||""))return
-  save([...read().filter(v=>v.hash!==hash),{hash,at:Date.now()}].slice(-20))
+  save([...read().filter(v=>v.hash!==hash),{hash,at:Date.now()}].slice(-512))
   // Initiate before reload, then the page's mounted retry loop carries it across refresh.
   void hint(hash)
 }

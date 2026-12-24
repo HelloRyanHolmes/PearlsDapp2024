@@ -1,4 +1,4 @@
-import { warmDiscordArt } from "../../../utils/discordMedia.mjs"
+import { prepareDiscordMedia } from "../../../utils/discordMedia.mjs"
 import { get, put, BlobPreconditionFailedError } from "@vercel/blob"
 import { ORIGIN, isHash, verifyAnnouncement, dispatchListing, sendDiscord, makeHintGuard } from "../../../utils/discordAnnouncements.mjs"
 
@@ -73,8 +73,8 @@ export async function POST(request){
       const dispatch=await dispatchListing(result.listing,store,async payload=>{
         // Keep at least ten seconds of the function budget free for posting
         // and recording the result. Never turn a slow image into a failed alert.
-        await warmDiscordArt(payload,Math.min(1500,Math.max(0,20000-(Date.now()-started))))
-        return sendDiscord(webhook,payload)
+        const media=await prepareDiscordMedia(payload,result.listing,Math.min(12000,Math.max(0,20000-(Date.now()-started))))
+        return sendDiscord(webhook,media.payload,fetch,media.attachment)
       })
       return dispatch.status
     })
